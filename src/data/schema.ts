@@ -24,6 +24,7 @@ export const sourceSchema = z.object({
   language: z.enum(["English", "Arabic", "French"]),
   kind: z.enum(["law", "policy", "regulator", "official-data", "research", "project", "event"]),
   archivedUrl: z.string().url().optional(),
+  unavailableOn: z.string().date().optional(),
   note: z.string().optional()
 });
 

@@ -2,30 +2,28 @@
 
 ## Overview
 
-Begin with a sector, trace its connected instruments, then open the legal record and its primary sources. The map serves engineers, analysts and legal specialists investigating Lebanon’s energy framework.
+The Law Network opens directly on the full interactive graph. Energy Briefing opens on the latest dated story. Both destinations share the same two masthead tabs.
 
 ## Colors
 
-Use warm paper for reading and a deep navy plotting surface in both themes. Mint marks the active map view and the action that opens a full legal record. Keep sector colors consistent across navigation, ports, record outlines and graph labels. Pair each color with a name or icon. The shared color tokens live in `src/styles/global.css` and the map palette in `src/styles/map.css`.
+The default edition uses a white plotting field, a cool gray page and dark labels. Blue identifies selection and navigation. Muted sector colors repeat in the legend and the node symbols. Arrows mark the direction recorded in the ledger. An explicit theme choice persists across visits. See the [edition palette](src/styles/edition.css) and the [full-map palette](src/styles/map.css).
 
 ## Typography
 
-Use the system sans stack for headings, controls and body text. Use the Arabic font stack for right-to-left reading. Give the map title the strongest weight and size contrast. Keep summaries within a comfortable line length and use tabular numerals for counts.
+Use the system sans serif throughout. A medium-weight heading introduces the page, followed by its subject and scope. Use tabular numerals for record counts, dates and figure captions. See [edition typography](src/styles/edition.css).
 
 ## Layout
 
-The desktop rail holds navigation, filters and a dedicated footer for Noa. A breadcrumb and review date orient the reader above the workspace. Search sits beside the map heading, with the view switch and relationship ledger along the top of the map. The footer reports the current sector and visible record and relationship totals.
+The map fills the viewport below the masthead. The wide view groups records by sector around each sector’s most connected record. A portrait view lays out the same records in two sector columns. Search, sector selection and camera controls float over the canvas. A selected record opens a dismissible dossier.
 
-On phones, move the rail into the navigation drawer, stack search below the heading and arrange the sector ports in two staggered columns. Give the selected sector its own two-column record layout so each instrument can be read and tapped. Keep locale and theme controls available in the header.
+In the briefing, pair the dated lead story with the editorial illustration of a transmission tower and coastal hills. On phones the illustration sits above the headline. Topic filters, an article count and expandable analyses support scanning. Keep links to affected instruments and named original sources inside the analysis. See [briefing stories](src/pages/updates.astro#L33).
 
 ## Components
 
-**Sector overview.** Label each circular port with its sector and record count. Draw a route only when the ledger contains a relationship between records in those sectors. Thicker routes represent more documented connections. Keep background contours quiet and route lines clear of unrelated ports. Hover and keyboard focus highlight the routes attached to a sector.
+**Law Network.** Use a circle for each record and an arrow for each documented relationship. Circle size reflects connection count in the wide view. Readers can move individual records, pan the background, zoom at the pointer or pinch. Selecting a record highlights its connected records. The dossier links to the source texts and shows the record’s own review date. The light theme uses the transparent phoenix on a paper-colored surface. See the [map component](src/components/RelationshipAtlas.astro) and [edition styles](src/styles/edition.css).
 
-**Record graph.** Selecting a sector, zooming over its port, or pinching into it opens its records and expands readable status/summary cards automatically. Keep the sector switcher, All sectors return and Copy view link available while exploring. Store the selected sector, filters and record in the URL. Zooming out of a sector returns to the overview. Preserve pan, pinch, zoom, draggable records and keyboard selection. Trace active connections with restrained motion. Under reduced motion, keep the highlight static and open the inspector immediately. Offer the filtered record directory below the map and a clear-filters action when a search returns no matches.
+**Full map.** Full map opens the complete record view at `/evidence/?view=records`. Preserve the sector overview, search, filters, pan, pinch, zoom, draggable records, keyboard navigation and shareable view links. Keep the filtered directory and relationship ledger available alongside the graph. See [full atlas](src/components/RelationshipAtlas.astro) and [relationship ledger](src/pages/relationships.astro).
 
-**Dossiers.** Follow connected records in the map without navigating away; preserve ordinary modified-click links to full records. Search supports Enter to open, Arrow Down to reach suggestions and Escape to clear. Hide suggestions when a dossier opens, including after reloading a shared URL. Lead with the instrument title, summary and link to its full legal record. Keep year, status, relationships and sources together. On the full record, provide direct paths back to the map, to documented relationships and to original sources.
+**Dossiers.** Lead with the instrument title, status, year and summary. Let readers follow an adjacent record, open the legal dossier and consult its sources. Preserve direct links for keyboard use, browser history and sharing. See [instrument page](src/pages/instruments/%5Bslug%5D.astro).
 
-**Noa.** Use the established Lebanese phoenix artwork throughout the app. Noa’s note gives readers the review schedule and recent briefings. Keep the launcher within its reserved rail space so it never covers map controls or totals.
-
-**Bilingual navigation.** Use the same evidence ledger for English and Arabic. Switch labels, reading direction and directional navigation together. Keep original official titles and source links available in both languages. Preserve visible keyboard focus and distinct text labels for each state.
+**Noa.** Retain the phoenix artwork in the masthead. The edition footer and reference-page rail offer Noa’s atlas note, which explains the review schedule and links to recent briefings. See [layout](src/layouts/BaseLayout.astro) and [atlas note](src/components/NoaPanel.astro).

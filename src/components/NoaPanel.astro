@@ -9,9 +9,9 @@ const withBase=(target:string)=>`${basePath}${target}`;
   <button class="icon-button noa-close" id="noa-close" type="button" data-aria-en="Close Noa's note" data-aria-ar="إغلاق ملاحظة نوا"><i class="ph ph-x" aria-hidden="true"></i></button>
   <span class="noa-avatar noa-panel-avatar" aria-hidden="true"><img class="noa-idle" src={withBase("/assets/noa-phoenix-editorial-idle.webp")} alt="" width="1280" height="1280" /><img class="noa-listening" src={withBase("/assets/noa-phoenix-editorial-listening.webp")} alt="" width="1280" height="1280" /></span>
   <div class="noa-copy">
-    <span class="noa-state"><span class="signal-dot" aria-hidden="true"></span><span data-en="Atlas review active" data-ar="مراجعة الأطلس نشطة">Atlas review active</span></span>
-    <h2 id="noa-title" data-en="Noa keeps the framework in view." data-ar="نوا يبقي الإطار القانوني تحت المراجعة.">Noa keeps the framework in view.</h2>
-    <p data-en="Legal records are checked on the 1st and 15th. The energy briefing is refreshed on Tuesdays and Fridays. Select any law to open its verified dossier and professional interpretation." data-ar="تُراجع السجلات القانونية في اليومين الأول والخامس عشر. وتُحدّث إحاطة الطاقة يومي الثلاثاء والجمعة. اختر أي قانون لفتح ملفه الموثّق وقراءته المهنية.">Legal records are checked on the 1st and 15th. The energy briefing is refreshed on Tuesdays and Fridays. Select any law to open its verified dossier and professional interpretation.</p>
+    <span class="noa-state"><span class="signal-dot" aria-hidden="true"></span><span data-en="Latest evidence review" data-ar="أحدث مراجعة للمصادر">Latest evidence review</span></span>
+    <h2 id="noa-title" data-en="From the energy desk" data-ar="من مكتب الطاقة">From the energy desk</h2>
+    <p data-en="Select a law on the map for its text and connections, or open a briefing note to read the original announcement." data-ar="اختر قانوناً على الخريطة للاطلاع على نصه وروابطه، أو افتح مذكرة إحاطة لقراءة الإعلان الأصلي.">Select a law on the map for its text and connections, or open a briefing note to read the original announcement.</p>
     <div class="noa-latest">
       {latest.map((item)=><a href={withBase(`/updates/#${item.slug}`)}><time datetime={item.date}>{item.date}</time><span data-en={item.title} data-ar={newsAr[item.id]?.title}>{item.title}</span></a>)}
     </div>

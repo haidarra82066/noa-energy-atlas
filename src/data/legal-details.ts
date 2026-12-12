@@ -20,13 +20,15 @@ export interface LegalDetail {
 }
 
 export const legalDetails: Record<string, LegalDetail> = {
+  "ins-decision-1259": {"natureEn":"Joint ministerial decision","natureAr":"قرار وزاري مشترك","provisionsEn":["Joint Decision 1259 refers the conditions for solar installations below 1.5 MW to the regulator under article 26 of Law 462. It sets aside Joint Decision 1234."],"provisionsAr":["أحال القرار المشترك ١٢٥٩ شروط الأنظمة دون ١٫٥ ميغاواط إلى الهيئة بموجب المادة ٢٦ من القانون ٤٦٢، وصرف النظر عن القرار ١٢٣٤."],"watchEn":"Check the regulator’s subsequent decisions for installation standards.","watchAr":"تُراجع قرارات الهيئة اللاحقة للتحقق من معايير التركيب.","scopeEn":"Joint Decision 1259 on private-use solar installations","scopeAr":"القرار المشترك ١٢٥٩ بشأن أنظمة الطاقة الشمسية للاستعمال الخاص","engineeringEn":["Article 26 calls for environmental, public-health and safety standards for private-use generation below the threshold."],"engineeringAr":["تشير المادة ٢٦ إلى معايير البيئة والصحة والسلامة العامة للتوليد الخاص دون العتبة."],"economicsEn":["The referral affects the process for establishing installation requirements. The decision gives no installation costs or tariffs."],"economicsAr":["تؤثر الإحالة في مسار تحديد شروط التركيب. ولا يتضمن القرار كلفة أو تعرفة."],"implementationEn":["The referral identifies who should decide the standards and which authorities the regulator must consult."],"implementationAr":["تحدد الإحالة الجهة المختصة بالمعايير والإدارات الواجب استطلاع رأيها."],"verificationEn":"Official Gazette 41, Joint Decision 1259, preamble and articles 1 and 2.","verificationAr":"الجريدة الرسمية، العدد ٤١، القرار ١٢٥٩، الأسباب والمادتان ١ و٢."},
+  "ins-edl-directorate": {"natureEn":"Cabinet agenda proposal","natureAr":"مشروع على جدول أعمال مجلس الوزراء","provisionsEn":["Item 5 of the Cabinet agenda concerns the proposed structure, staffing and duties of a renewable-energy directorate at Électricité du Liban."],"provisionsAr":["يتناول البند الخامس من جدول أعمال مجلس الوزراء مشروع تحديد هيكلية المديرية وملاكها ومهامها."],"watchEn":"Check the published Cabinet decision and gazetted text for adoption.","watchAr":"تُراجع قرارات مجلس الوزراء والنص المنشور للتحقق من الإقرار.","scopeEn":"Draft decree on EDL’s renewable-energy directorate","scopeAr":"مشروع مرسوم تنظيم مديرية الطاقة المتجددة في كهرباء لبنان","engineeringEn":["The proposal concerns the utility’s organisation and responsibilities for renewables. It specifies no new generating capacity in the agenda."],"engineeringAr":["يتعلق المشروع بتنظيم المؤسسة ومسؤولياتها في الطاقة المتجددة. ولا يحدد جدول الأعمال قدرة توليد جديدة."],"economicsEn":["Staffing is within scope. The agenda does not quantify the budget."],"economicsAr":["يتناول المشروع الملاك ولا يحدد جدول الأعمال حجم الموازنة."],"implementationEn":["The proposal would amend article 71 of Decree 13537/1998. The December 10 meeting to consider it was postponed."],"implementationAr":["يقترح المشروع تعديل المادة ٧١ من المرسوم ١٣٥٣٧/١٩٩٨. وأُرجئت جلسة ١٠ كانون الأول التي كان مقرراً أن تبحثه."],"verificationEn":"December 8 Cabinet agenda, page 1, item 5, and December 10 postponement statement, paragraph 1.","verificationAr":"جدول الأعمال الصادر في ٨ كانون الأول، ص ١ البند ٥، وبيان التأجيل في ١٠ كانون الأول، الفقرة الأولى."},
   "ins-law-462": {
     natureEn: "Framework electricity law",
     natureAr: "قانون إطاري لقطاع الكهرباء",
     provisionsEn: ["Creates the statutory basis for an independent Electricity Regulatory Authority.", "Places licensing and sector regulation within a dedicated legal framework.", "Provides the foundation for restructuring generation, transmission and distribution activities."],
     provisionsAr: ["ينشئ الأساس التشريعي لهيئة مستقلة لتنظيم قطاع الكهرباء.", "يضع الترخيص وتنظيم القطاع ضمن إطار قانوني مخصص.", "يوفر الأساس لإعادة هيكلة أنشطة الإنتاج والنقل والتوزيع."],
-    watchEn: "The law remains in force. The regulator was appointed in 2025, while institution-building, secondary rules, tariffs, grid codes and market rules remain part of the implementation programme.",
-    watchAr: "لا يزال القانون نافذاً. عُيّنت الهيئة الناظمة في 2025، فيما يبقى بناء المؤسسة وإعداد الأنظمة الثانوية والتعرفة وقواعد الشبكة والسوق ضمن برنامج التنفيذ."
+    watchEn: "The law remains in force. The regulator was appointed in 2025, while institution-building, secondary rules, tariffs, grid codes and market rules remain part of the implementation programme. Joint Decision 1259 applied article 26 in September 2026, referring the standards question for private-use solar below 1.5 MW to the regulator.",
+    watchAr: "لا يزال القانون نافذاً. عُيّنت الهيئة الناظمة في 2025، فيما يبقى بناء المؤسسة وإعداد الأنظمة الثانوية والتعرفة وقواعد الشبكة والسوق ضمن برنامج التنفيذ. في أيلول ٢٠٢٦ استند القرار ١٢٥٩ إلى المادة ٢٦ لإحالة مسألة معايير الطاقة الشمسية للاستعمال الخاص دون ١٫٥ ميغاواط إلى الهيئة."
   },
   "ins-law-181": {
     natureEn: "Time-bound public investment and reform programme",
@@ -89,24 +91,24 @@ export const legalDetails: Record<string, LegalDetail> = {
     natureAr: "قانون للشفافية على امتداد القطاع",
     provisionsEn: ["Applies transparency duties across the petroleum value chain.", "Extends from exploration through development, production and decommissioning.", "Adds an accountability layer to licensing, contracts, revenues and institutional conduct."],
     provisionsAr: ["يفرض واجبات الشفافية على امتداد سلسلة القيمة البترولية.", "يمتد من الاستكشاف إلى التطوير والإنتاج ووقف التشغيل.", "يضيف طبقة مساءلة إلى التراخيص والعقود والإيرادات والسلوك المؤسسي."],
-    watchEn: "The law operates alongside access-to-information rules, petroleum-register requirements and implementing measures on disclosure.",
-    watchAr: "يعمل القانون إلى جانب قواعد الحق في الوصول إلى المعلومات ومتطلبات السجل البترولي وتدابير الإفصاح التطبيقية."
+    watchEn: "The law operates alongside access-to-information rules, petroleum-register requirements and implementing measures on disclosure. The Petroleum Administration invoked article 10 of Law 84 in its public announcement of the Block 9 relinquishment.",
+    watchAr: "يعمل القانون إلى جانب قواعد الحق في الوصول إلى المعلومات ومتطلبات السجل البترولي وتدابير الإفصاح التطبيقية. استندت هيئة إدارة قطاع البترول إلى المادة ١٠ من القانون ٨٤ في إعلانها العلني التخلي عن الرقعة ٩."
   },
   "ins-era": {
     natureEn: "Independent electricity regulator established under Law 462",
     natureAr: "هيئة مستقلة لتنظيم الكهرباء منشأة بموجب القانون 462",
     provisionsEn: ["A five-member authority was appointed by the Council of Ministers in September 2025.", "Its statutory field includes licensing, tariffs, competition, consumer protection and technical and market rules.", "The 2026 execution framework identifies institutional build-out, grid codes, tariff methods and distributed-energy regulation as implementation workstreams."],
     provisionsAr: ["عيّن مجلس الوزراء هيئة من خمسة أعضاء في أيلول 2025.", "يشمل نطاقها القانوني الترخيص والتعرفة والمنافسة وحماية المستهلك والقواعد التقنية والسوقية.", "يحدد الإطار التنفيذي لعام 2026 بناء المؤسسة وقواعد الشبكة ومنهجيات التعرفة وتنظيم الطاقة الموزعة كمسارات تنفيذ."],
-    watchEn: "Appointment is not full operational maturity. Track adopted regulations, published procedures, staffing, budgets, licence decisions, grid codes and tariff methodologies.",
-    watchAr: "لا يعني التعيين اكتمال الجاهزية التشغيلية. يجب متابعة الأنظمة والإجراءات المنشورة والملاك والموازنة وقرارات الترخيص وقواعد الشبكة ومنهجيات التعرفة."
+    watchEn: "Appointment is not full operational maturity. Track adopted regulations, published procedures, staffing, budgets, licence decisions, grid codes and tariff methodologies. In September 2026 the regulator extended a generation expression-of-interest deadline and received the private solar standards referral under Joint Decision 1259.",
+    watchAr: "لا يعني التعيين اكتمال الجاهزية التشغيلية. يجب متابعة الأنظمة والإجراءات المنشورة والملاك والموازنة وقرارات الترخيص وقواعد الشبكة ومنهجيات التعرفة. في أيلول ٢٠٢٦ مددت الهيئة مهلة إبداء الاهتمام بالتوليد وأحيلت إليها معايير الطاقة الشمسية الخاصة بالقرار ١٢٥٩."
   },
   "ins-policy-2026": {
     natureEn: "Cabinet-backed sector policy and reform roadmap",
     natureAr: "سياسة قطاعية وخارطة إصلاح مدعومة من مجلس الوزراء",
     provisionsEn: ["Frames the institutional transition involving the ministry, EDL and ERA.", "Connects tariffs, cost recovery, losses, generation and network investment.", "Sets policy direction for market rules, private participation and distributed energy without itself replacing legislation or regulation."],
     provisionsAr: ["يؤطر الانتقال المؤسسي بين الوزارة ومؤسسة كهرباء لبنان والهيئة الناظمة.", "يربط التعرفة واسترداد الكلفة والخسائر والاستثمار في التوليد والشبكة.", "يحدد اتجاه السياسة لقواعد السوق ومشاركة القطاع الخاص والطاقة الموزعة من دون أن يحل بذاته محل التشريع أو التنظيم."],
-    watchEn: "Separate policy commitments from enacted measures, funded projects and regulator-issued rules. Implementation should be evidenced milestone by milestone.",
-    watchAr: "يجب فصل التزامات السياسة عن التدابير النافذة والمشاريع الممولة والقواعد الصادرة عن الهيئة، وإثبات التنفيذ محطةً بمحطة."
+    watchEn: "Separate policy commitments from enacted measures, funded projects and regulator-issued rules. Implementation should be evidenced milestone by milestone. November’s Cabinet minutes authorised transmission-finance and Qatar negotiation steps. The Prime Minister postponed the December 10 follow-up meeting.",
+    watchAr: "يجب فصل التزامات السياسة عن التدابير النافذة والمشاريع الممولة والقواعد الصادرة عن الهيئة، وإثبات التنفيذ محطةً بمحطة. أجاز مجلس الوزراء في تشرين الثاني تقديم طلب تمويل لشبكة النقل ومتابعة التفاوض مع قطر. وأرجأ رئيس الحكومة جلسة المتابعة في ١٠ كانون الأول."
   },
   "ins-nreap": {
     natureEn: "Official renewable-energy planning instrument",
@@ -161,8 +163,8 @@ export const legalDetails: Record<string, LegalDetail> = {
     natureAr: "مرسوم المؤسسة العامة وحصرية القطاع",
     provisionsEn: ["Defines EDL’s public-service mandate.", "Provides the historic legal basis for EDL’s central role in generation, transmission and distribution.", "Forms the monopoly baseline later addressed by Law 462 restructuring and temporary private-generation exceptions."],
     provisionsAr: ["يحدد مهمة مؤسسة كهرباء لبنان كمرفق عام.", "يوفر الأساس القانوني التاريخي لدورها المركزي في الإنتاج والنقل والتوزيع.", "يشكل خط أساس الحصرية الذي عالجه لاحقاً القانون 462 واستثناءات التوليد الخاص المؤقتة."],
-    watchEn: "Read with Law 462, the ERA’s operational rules and any specific concessions or licences; institutional exclusivity and de facto private supply are not the same legal category.",
-    watchAr: "يُقرأ مع القانون 462 وقواعد الهيئة وأي امتيازات أو تراخيص محددة؛ فالحصرية المؤسسية والتغذية الخاصة الفعلية فئتان قانونيتان مختلفتان."
+    watchEn: "Read with Law 462, the ERA’s operational rules and any specific concessions or licences; institutional exclusivity and de facto private supply are not the same legal category. The October board communiqué conditions plant restarts on documented checks. A December draft separately addresses staffing and duties for EDL’s renewables directorate.",
+    watchAr: "يُقرأ مع القانون 462 وقواعد الهيئة وأي امتيازات أو تراخيص محددة؛ فالحصرية المؤسسية والتغذية الخاصة الفعلية فئتان قانونيتان مختلفتان. ربط بيان مجلس الإدارة في تشرين الأول إعادة التشغيل بفحوص موثقة. ويتناول مشروع مرسوم في كانون الأول ملاك مديرية الطاقة المتجددة ومهامها."
   },
   "ins-law-775": {
     natureEn: "Expired temporary generation-authority law",
@@ -241,8 +243,8 @@ export const legalDetails: Record<string, LegalDetail> = {
     natureAr: "نظام تطبيقي شامل للبترول البحري",
     provisionsEn: ["Details approvals and operator duties from reconnaissance through decommissioning.", "Covers work programmes, data, measurement, resource management, facilities and reporting.", "Sets technical, financial, health, safety and environmental requirements implementing Law 132."],
     provisionsAr: ["يفصل الموافقات وواجبات المشغل من الاستطلاع حتى وقف التشغيل.", "يغطي برامج العمل والبيانات والقياس وإدارة الموارد والمنشآت والتقارير.", "يضع متطلبات تقنية ومالية وصحية وسلامة وبيئية تنفذ القانون 132."],
-    watchEn: "Use the consolidated text including Decree 1177/2017 amendments where relevant. Verify which approval is required at each petroleum-activity phase.",
-    watchAr: "يستخدم النص الموحد بما في ذلك تعديلات المرسوم 1177/2017 عند الاقتضاء، ويحدد نوع الموافقة المطلوبة في كل مرحلة."
+    watchEn: "Use the consolidated text including Decree 1177/2017 amendments where relevant. Verify which approval is required at each petroleum-activity phase. Article 39 was applied to the full relinquishment of Block 9, effective March 1, 2026, as recorded by the Petroleum Administration.",
+    watchAr: "يستخدم النص الموحد بما في ذلك تعديلات المرسوم 1177/2017 عند الاقتضاء، ويحدد نوع الموافقة المطلوبة في كل مرحلة. طُبّقت المادة ٣٩ على التخلي الكامل عن الرقعة ٩ اعتباراً من ١ آذار ٢٠٢٦ وفق إعلان هيئة إدارة قطاع البترول."
   },
   "ins-offshore-licensing-package": {
     natureEn: "Block delimitation, tender protocol and model upstream contract",

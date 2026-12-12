@@ -4,23 +4,23 @@
   --brand-cyan: #69b6c9;
   --brand-coral: #eb9459;
   --brand-navy: #081820;
-  --accent: #119ba7;
-  --accent-strong: #075d69;
-  --accent-soft: #d5edf1;
-  --canvas: #f6f6f0;
-  --canvas-2: #edeee7;
+  --accent: #356ea7;
+  --accent-strong: #205b9b;
+  --accent-soft: #e7f0fa;
+  --canvas: #f6f8fa;
+  --canvas-2: #eef2f6;
   --parchment: var(--canvas);
   --paper: #ffffff;
   --surface: rgb(255 255 255 / 78%);
   --surface-strong: #ffffff;
   --sidebar-bg: rgb(245 252 252 / 94%);
-  --ink: #112d35;
-  --muted: #4d6267;
+  --ink: #192738;
+  --muted: #526477;
   --brass: #a14a1f;
   --rust: #8f351a;
-  --line: #d4dcd6;
-  --line-strong: #9eaea8;
-  --focus: #075d69;
+  --line: #d6dfe7;
+  --line-strong: #94a5b5;
+  --focus: #205b9b;
   --shadow-sm: 0 4px 14px rgb(8 24 32 / 7%);
   --shadow: 0 16px 48px rgb(8 24 32 / 12%);
   --shadow-float: 0 12px 38px rgb(8 24 32 / 17%);
@@ -34,15 +34,15 @@
   --radius-sm: 0.7rem;
   --radius: 1.05rem;
   --radius-lg: 1.55rem;
-  --cat-electricity: #f7ba81;
-  --cat-renewables: #80ddc1;
-  --cat-climate: #98c9f2;
-  --cat-petroleum: #f2a3a1;
-  --cat-finance: #dfc987;
-  --cat-institutions: #c6b8ec;
+  --cat-electricity: #995420;
+  --cat-renewables: #22775e;
+  --cat-climate: #3777a7;
+  --cat-petroleum: #a34e58;
+  --cat-finance: #8b691f;
+  --cat-institutions: #775693;
   --news-regulation: #348ca2;
   --news-electricity: #c7612b;
-  --news-climate: #119ba7;
+  --news-climate: #356ea7;
   --news-finance: #a94b20;
   --news-research: #557f8a;
   --step--1: clamp(0.78rem, 0.75rem + 0.12vw, 0.86rem);
@@ -54,6 +54,8 @@
 }
 
 :root[data-theme="dark"] {
+  --cat-electricity:#f7ba81; --cat-renewables:#80ddc1; --cat-climate:#98c9f2;
+  --cat-petroleum:#f2a3a1; --cat-finance:#dfc987; --cat-institutions:#c6b8ec;
   color-scheme: dark;
   --accent: #69b6c9;
   --accent-strong: #d5edf1;

@@ -1,0 +1,119 @@
+---
+import { CONTENT_CUTOFF, instrumentById, instruments, relationships, news } from "../data/atlas";
+import { categoryAr, instrumentAr, relationshipAr, statusAr, newsAr } from "../data/localization";
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const initial = "ins-law-318";
+// Stable coordinates keep the reader oriented while the selection changes.
+const positions = [
+  [initial, 50, 47, 49, 44],
+  ["ins-era", 27, 33, 22, 32], ["ins-nreap", 70, 27, 76, 25],
+  ["ins-edl-net-metering", 27, 69, 24, 59], ["ins-solar-standards-6997", 70, 72, 76, 62],
+  ["ins-law-462", 10, 48, 14, 45], ["ins-policy-2026", 13, 14, 20, 12],
+  ["ins-ndc3", 87, 13, 79, 10], ["ins-solar-licenses", 90, 43, 85, 44],
+  ["ins-lresrp", 48, 12, 49, 13], ["ins-law-129", 89, 84, 83, 83],
+  ["ins-law-775", 12, 87, 23, 81], ["ins-law-288", 48, 85, 52, 83]
+] as const;
+const records = positions.map(([id,x,y,mx,my]) => ({item:instrumentById.get(id)!,x,y,mx,my}));
+const byId = new Map(records.map(row => [row.item.id,row]));
+const edges = relationships.filter(rel => byId.has(rel.from) && byId.has(rel.to));
+const icons:Record<string,string> = { Electricity:"lightning", Renewables:"wind", Institutions:"bank", Finance:"chart-line-up", Climate:"cloud-sun", Petroleum:"drop" };
+const categories = [...new Set(records.map(({item})=>item.category))];
+const latest = news[0];
+const date = (input:string, lang:string) => new Intl.DateTimeFormat(lang,{day:"2-digit",month:"short",year:"numeric",timeZone:"UTC"}).format(new Date(input+"T12:00:00Z"));
+---
+<section class="edition-intro">
+  <div class="intro-row"><div>
+    <h1 data-en="Energy law network" data-ar="شبكة قوانين الطاقة">Energy law network</h1>
+    <p data-en="Trace the laws, institutions and policies shaping Lebanon’s energy system." data-ar="تتبّع القوانين والمؤسسات والسياسات التي ترسم ملامح منظومة الطاقة في لبنان.">Trace the laws, institutions and policies shaping Lebanon’s energy system.</p>
+  </div>
+  <a class="source-stamp" href={base+"/sources/"}><i class="ph ph-books"></i><span><b data-en="Source register" data-ar="سجل المصادر">Source register</b><small data-en={"Reviewed "+date(CONTENT_CUTOFF,"en-GB")} data-ar={"مراجَع في "+date(CONTENT_CUTOFF,"ar-LB")}>Reviewed {date(CONTENT_CUTOFF,"en-GB")}</small></span><i class="ph ph-arrow-square-out"></i></a>
+  </div>
+</section>
+<section class="explorer" aria-label="Interactive law network" data-aria-en="Interactive law network" data-aria-ar="شبكة القوانين التفاعلية">
+  <div class="plot">
+    <header class="plot-bar"><div><h2 data-en="Electricity & distributed energy" data-ar="الكهرباء والطاقة الموزعة">Electricity &amp; distributed energy</h2></div>
+      <a href={base+"/evidence/?view=records"}><span data-en="Full map" data-ar="الخريطة الكاملة">Full map</span><i class="ph ph-arrows-out"></i></a></header>
+    <div class="chart-field" aria-label="Distributed energy network">
+      {(["wide","small"] as const).map(size=><svg class={"synapses "+size} viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true">
+        {edges.map((rel,index)=>{
+          const a=byId.get(rel.from)!,b=byId.get(rel.to)!;
+          const [x,y,ex,ey]=size==="wide"?[a.x*10,a.y*5,b.x*10,b.y*5]:[a.mx*10,a.my*5,b.mx*10,b.my*5];
+          const dx=ex-x, dy=ey-y, bend=index%2?0.12:-0.12;
+          const cx=(x+ex)/2-dy*bend, cy=(y+ey)/2+dx*bend;
+          const path=`M ${x} ${y} Q ${cx} ${cy} ${ex} ${ey}`;
+          const midX=(x+2*cx+ex)/4, midY=(y+2*cy+ey)/4;
+          const hot=rel.from===initial||rel.to===initial;
+          return <g class:list={["wire",hot&&"lit"]} data-from={rel.from} data-to={rel.to}><path d={path}/><polygon points="-5,-3.5 2,0 -5,3.5" transform={`translate(${midX} ${midY}) rotate(${Math.atan2(dy,dx)*180/Math.PI})`}/><path class="impulse" d={path} pathLength="1"/></g>;
+        })}
+      </svg>)}
+      {records.map(({item,x,y,mx,my})=><a href={base+"/instruments/"+item.slug+"/"} class:list={["law-point",item.id===initial&&"selected"]} data-id={item.id} aria-current={item.id===initial?"true":undefined}
+        style={`--x:${x}%;--y:${y}%;--mx:${mx}%;--my:${my}%;--tone:var(--net-${item.category.toLowerCase()})`}>
+        <span class="orb"><i class={"ph ph-"+icons[item.category]} aria-hidden="true"></i></span>
+        <span class="point-label" data-en={item.shortTitle} data-ar={instrumentAr[item.id]?.shortTitle||item.shortTitle}>{item.shortTitle}</span>
+      </a>)}
+    </div>
+    <div class="field-key">{categories.map(c=><span style={"--tone:var(--net-"+c.toLowerCase()+")"}><b></b><span data-en={c} data-ar={categoryAr[c]}>{c}</span></span>)}</div>
+  </div>
+  <aside class="record-panel" id="network-record" aria-live="polite" aria-atomic="false">
+    <div class="panel-top"><span class="dossier-icon"><i class="ph ph-stack"></i></span><span data-en="Record in focus" data-ar="السجل المحدد">Record in focus</span>
+      <button class="return-network" type="button" data-en="Back to map" data-ar="العودة إلى الخريطة">Back to map</button></div>
+    {records.map(({item})=>{
+      const ar=instrumentAr[item.id],links=relationships.filter(r=>r.to===item.id||r.from===item.id);
+      return <section class="focus-record" data-record={item.id} hidden={item.id!==initial}>
+        <div class="focus-meta"><span data-en={item.category} data-ar={categoryAr[item.category]}>{item.category}</span> / {item.year}</div>
+        <h2 data-en={item.shortTitle} data-ar={ar?.shortTitle||item.shortTitle}>{item.shortTitle}</h2>
+        <span class="record-status"><span></span><span data-en={item.status} data-ar={statusAr[item.status]}>{item.status}</span></span>
+        <p data-en={item.summary} data-ar={ar?.summary||item.summary}>{item.summary}</p>
+        <a class="record-action" href={base+"/instruments/"+item.slug+"/"}><span data-en="Read legal record" data-ar="اقرأ السجل القانوني">Read legal record</span><i class="ph ph-arrow-right"></i></a>
+        <details class="connections" open><summary><span data-en="Connections" data-ar="الروابط">Connections</span><span>{links.length}</span></summary>
+        <ul>{links.map(rel=>{const other=instrumentById.get(rel.to===item.id?rel.from:rel.to)!;return <li><a href={base+"/instruments/"+other.slug+"/"}>
+          <span><b data-en={other.shortTitle} data-ar={instrumentAr[other.id]?.shortTitle||other.shortTitle}>{other.shortTitle}</b><small><span dir="auto" data-en={instrumentById.get(rel.from)!.shortTitle+" "+rel.label+" "+instrumentById.get(rel.to)!.shortTitle} data-ar={(instrumentAr[rel.from]?.shortTitle||rel.from)+" "+(relationshipAr[rel.id]||rel.label)+" "+(instrumentAr[rel.to]?.shortTitle||rel.to)}>{instrumentById.get(rel.from)!.shortTitle} {rel.label} {instrumentById.get(rel.to)!.shortTitle}</span></small></span><i class="ph ph-arrow-square-out"></i></a></li>})}</ul></details>
+      </section>})}
+  </aside>
+</section>
+<div class="network-footer"><span data-en={`${records.length} records · ${edges.length} documented links. Arrows run from the source record to the related record.`} data-ar={`${records.length} سجلاً · ${edges.length} علاقة موثقة. تشير الأسهم من السجل المصدر إلى السجل المرتبط.`}>{records.length} records · {edges.length} documented links. Arrows run from the source record to the related record.</span><a href={base+"/relationships/"}><span data-en="Relationship ledger" data-ar="سجل العلاقات">Relationship ledger</span> ↗</a></div>
+<section class="atlas-next"><a class="next-item" href={base+"/instruments/"}><i class="ph ph-books"></i><div><strong data-en="Instrument library" data-ar="مكتبة الأدوات">Instrument library</strong><small data-en={instruments.length+" records across the atlas"} data-ar={instruments.length+" سجلاً في الأطلس"}>{instruments.length} records across the atlas</small></div><i class="ph ph-arrow-right"></i></a>
+{latest&&<a class="next-item" href={base+"/updates/#"+latest.slug}><i class="ph ph-newspaper"></i><div><strong data-en="Latest briefing" data-ar="أحدث إحاطة">Latest briefing</strong><small data-en={latest.title} data-ar={newsAr[latest.id]?.title||latest.title}>{latest.title}</small></div><i class="ph ph-arrow-right"></i></a>}</section>
+<script>
+  // Each server-rendered link opens its legal record when scripting is unavailable.
+  const points = [...document.querySelectorAll<HTMLAnchorElement>(".law-point")].map(link => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = link.className;
+    button.style.cssText = link.style.cssText;
+    button.dataset.id = link.dataset.id;
+    button.setAttribute("aria-controls", "network-record");
+    button.setAttribute("aria-pressed", String(link.classList.contains("selected")));
+    button.append(...link.childNodes);
+    link.replaceWith(button);
+    return button;
+  });
+  const wires = [...document.querySelectorAll<SVGGElement>(".wire")];
+  const panels = [...document.querySelectorAll<HTMLElement>(".focus-record")];
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  document.querySelector(".return-network")?.addEventListener("click", () => {
+    points.find(point => point.classList.contains("selected"))?.focus();
+  });
+  for (const point of points) {
+    point.addEventListener("click", event => {
+      const id = point.dataset.id;
+      for (const other of points) {
+        other.classList.toggle("selected", other === point);
+        other.setAttribute("aria-pressed", String(other === point));
+      }
+      for (const wire of wires) {
+        wire.classList.toggle("keyboard-choice", event.detail === 0);
+        wire.classList.toggle("lit", wire.dataset.from === id || wire.dataset.to === id);
+      }
+      for (const panel of panels) panel.hidden = panel.dataset.record !== id;
+      const active = panels.find(panel => !panel.hidden);
+      if (!reduced.matches && event.detail > 0) {
+        active?.animate([{opacity:0.65,transform:"translateY(4px)"},{opacity:1,transform:"none"}],{duration:180,easing:"cubic-bezier(.23,1,.32,1)"});
+      }
+      if (matchMedia("(max-width: 760px)").matches) {
+        document.querySelector(".record-panel")?.scrollIntoView({behavior: "instant", block: "start"});
+        active?.querySelector<HTMLAnchorElement>(".record-action")?.focus({preventScroll:true});
+      }
+    });
+  }
+</script>

@@ -9,9 +9,9 @@ OUTPUT.mkdir(parents=True, exist_ok=True)
 phoenix = Image.open(SOURCE).convert("RGBA")
 
 def icon(size: int, filename: str, safe_scale: float) -> None:
-    canvas = Image.new("RGBA", (size, size), "#081820")
+    canvas = Image.new("RGBA", (size, size), "#f5fcfc")
     draw = ImageDraw.Draw(canvas)
-    draw.ellipse((size * .05, size * .05, size * .95, size * .95), fill="#102d37", outline="#69b6c9", width=max(2, size // 80))
+    draw.ellipse((size * .05, size * .05, size * .95, size * .95), fill="#e8f1f3", outline="#bacdd2", width=max(2, size // 80))
     target_w = int(size * safe_scale)
     target_h = int(target_w * phoenix.height / phoenix.width)
     if target_h > int(size * safe_scale):
