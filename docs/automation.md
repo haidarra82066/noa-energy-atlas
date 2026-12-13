@@ -21,10 +21,10 @@ Cloud research uses bounded source packets and the repository source coverage ga
 
 The editorial timezone is `Asia/Beirut`.
 
-- News: Tuesday and Friday at 08:23 Beirut time.
-- Law and policy: exactly the 1st and 15th of every month at 08:41 Beirut time.
+- News: Tuesday and Friday at 08:23 Europe/Berlin time.
+- Law and policy: Monday at 08:41 Europe/Berlin time, effective December 14, 2026.
 
-ChatGPT tasks store the editorial schedule with `TZID=Asia/Beirut`, preserving daylight saving changes. News pushes `automation/news-release/**`; legal research pushes `automation/legal-release/**`. Neither publication workflow has a competing cron. Cloud tasks check the editorial date and promoted state, accept delayed starts later that date, and suppress completed dates. See [Cloud legal publisher](cloud-law-publisher.md) for the complete legal procedure. A separate daily ChatGPT health check runs at 08:00 Europe/Berlin, stays quiet when unchanged, and checks actual research completion rather than the workflow badge.
+The configured ChatGPT task schedules use `TZID=Europe/Berlin`; the editorial date and state checks use `Asia/Beirut`. News pushes `automation/news-release/**`; legal research pushes `automation/legal-release/**`. Neither publication workflow has a competing cron. Cloud tasks check the editorial date and promoted state, accept delayed starts later that date, and suppress completed dates. See [Cloud legal publisher](cloud-law-publisher.md) for the complete legal procedure. A separate daily ChatGPT health check runs at 08:00 Europe/Berlin, stays quiet when unchanged, and checks actual research completion rather than the workflow badge.
 
 ## Strict auto-publication policy
 
