@@ -1,0 +1,211 @@
+name: Deploy validated Atlas intelligence from main
+
+on:
+  workflow_run:
+    workflows: ["Publish verified legal framework changes", "Publish verified energy briefing"]
+    types: [completed]
+    branches: ["automation/news-release/**", "automation/legal-release/**"]
+
+permissions:
+  contents: write
+  actions: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: noa-production-publication
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    env:
+      RELEASE_SHA: ${{ github.event.workflow_run.head_sha }}
+      RELEASE_BRANCH: ${{ github.event.workflow_run.head_branch }}
+      RELEASE_WORKFLOW: ${{ github.event.workflow_run.name }}
+      URL: https://haidarra82066.github.io
+      BASE_PATH: /noa-energy-atlas
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.19.0
+      - run: npm ci
+      - name: Verify the exact data-only candidate from trusted main
+        id: candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$RELEASE_WORKFLOW:$RELEASE_BRANCH" in
+            "Publish verified legal framework changes:automation/legal-release/"?*) mode=law ;;
+            "Publish verified energy briefing:automation/news-release/"?*) mode=news ;;
+            *) echo "Unexpected release workflow or branch"; exit 1 ;;
+          esac
+          [[ "$RELEASE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          git fetch origin "$RELEASE_SHA"
+          base="$(git rev-parse HEAD)"
+          npx tsx scripts/check-intelligence-candidate.ts "$mode" "$base" "$RELEASE_SHA"
+          git checkout --detach "$RELEASE_SHA"
+          test -f "updates/research/$mode-evidence.json"
+          test -f "updates/candidates/$mode.json"
+          test -f "updates/candidates/$mode.md"
+          test -f "updates/pending-state/$mode.json"
+          if [[ "$mode" == law ]]; then
+            test -f updates/candidates/law-verification.json
+          else
+            test -f updates/candidates/news-briefing.md
+          fi
+          npx tsx scripts/check-critical-sources.ts --mode "$mode"
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          echo "base=$base" >> "$GITHUB_OUTPUT"
+      - name: Bind deployment to candidate and prior marker
+        id: release
+        env:
+          BASE_SHA: ${{ steps.candidate.outputs.base }}
+          MODE: ${{ steps.candidate.outputs.mode }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git show "$BASE_SHA:public/deployment-marker.json" > "$RUNNER_TEMP/previous-marker.json"
+          previous="$(node -p "require('$RUNNER_TEMP/previous-marker.json').publicationId")"
+          current="$(node -p "require('./public/deployment-marker.json').publicationId")"
+          [[ "$previous" =~ ^[a-zA-Z0-9_-]+$ ]]
+          if git diff --quiet "$BASE_SHA" HEAD -- src/data/automated-publications.json; then
+            git diff --quiet "$BASE_SHA" HEAD -- public/deployment-marker.json
+            changed=false
+          else
+            [[ "$current" =~ ^[0-9a-f]{20}$ && "$current" != "$previous" ]]
+            [[ "$(node -p "require('./public/deployment-marker.json').mode")" == "$MODE" ]]
+            changed=true
+          fi
+          echo "public_changed=$changed" >> "$GITHUB_OUTPUT"
+          echo "publication_id=$current" >> "$GITHUB_OUTPUT"
+          echo "previous_publication_id=$previous" >> "$GITHUB_OUTPUT"
+      - name: Validate complete release
+        run: npm run validate:content && npm test && npm audit --omit=dev --audit-level=high && npm run build
+      - name: Build prior revision for rollback
+        if: steps.release.outputs.public_changed == 'true'
+        env:
+          BASE_SHA: ${{ steps.candidate.outputs.base }}
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/noa-rollback" "$BASE_SHA"
+          cd "$RUNNER_TEMP/noa-rollback"
+          npm ci
+          npm run build
+          mv dist "$GITHUB_WORKSPACE/rollback-dist"
+      - name: Upload candidate artifact
+        if: steps.release.outputs.public_changed == 'true'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          name: atlas-candidate
+          path: dist
+      - name: Upload rollback artifact
+        if: steps.release.outputs.public_changed == 'true'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          name: atlas-rollback
+          path: rollback-dist
+      - name: Wait for both Pages artifacts to be visible
+        if: steps.release.outputs.public_changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for i in {1..10}; do
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" |
+              jq -e '([.artifacts[] | select(.expired == false) | .name] | index("atlas-candidate") != null and index("atlas-rollback") != null)' >/dev/null; then
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "Required Pages artifacts are not visible"
+          exit 1
+      - name: Confirm main still matches the validated base
+        env:
+          BASE_SHA: ${{ steps.candidate.outputs.base }}
+        run: |
+          git fetch origin main
+          [[ "$(git rev-parse origin/main)" == "$BASE_SHA" ]] || { echo "Main changed; regenerate release"; exit 1; }
+      - name: Deploy exact validated candidate
+        if: steps.release.outputs.public_changed == 'true'
+        id: deploy
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: atlas-candidate
+      - name: Smoke-test exact public marker
+        if: steps.release.outputs.public_changed == 'true'
+        env:
+          PUBLICATION_ID: ${{ steps.release.outputs.publication_id }}
+        run: node scripts/smoke-production.mjs "https://haidarra82066.github.io/noa-energy-atlas" "$PUBLICATION_ID"
+      - name: Promote state and fast-forward main after successful checks
+        env:
+          MODE: ${{ steps.candidate.outputs.mode }}
+          BASE_SHA: ${{ steps.candidate.outputs.base }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          npx tsx scripts/promote-update-state.ts --mode "$MODE"
+          git config user.name "noa-atlas-publisher"
+          git config user.email "noa-atlas-publisher@users.noreply.github.com"
+          git add "updates/state/$MODE.json" "updates/pending-state/$MODE.json"
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(intelligence): promote cloud $MODE state [skip pages]"
+          fi
+          git push --force-with-lease="refs/heads/main:$BASE_SHA" origin HEAD:refs/heads/main
+      - name: Restore prior artifact on post-deploy failure
+        if: failure() && steps.deploy.outcome == 'success'
+        id: rollback
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: atlas-rollback
+      - name: Verify restored marker
+        if: failure() && steps.rollback.outcome == 'success'
+        env:
+          PUBLICATION_ID: ${{ steps.release.outputs.previous_publication_id }}
+        run: node scripts/smoke-production.mjs "https://haidarra82066.github.io/noa-energy-atlas" "$PUBLICATION_ID"
+      - name: Record publication outcome
+        if: always()
+        env:
+          MODE: ${{ steps.candidate.outputs.mode }}
+          PUBLICATION_ID: ${{ steps.release.outputs.publication_id }}
+          PUBLIC_CHANGED: ${{ steps.release.outputs.public_changed }}
+          RESULT: ${{ job.status }}
+        run: |
+          printf 'Mode: %s\nRelease SHA: %s\nPublication: %s\nPublic change: %s\nResult: %s\n' \
+            "$MODE" "$RELEASE_SHA" "$PUBLICATION_ID" "$PUBLIC_CHANGED" "$RESULT" >> "$GITHUB_STEP_SUMMARY"
+      - name: Preserve news failure evidence
+        if: failure() && steps.candidate.outputs.mode == 'news'
+        uses: actions/upload-artifact@v4
+        with:
+          name: news-publication-failure
+          path: |
+            updates/research/news-evidence.json
+            updates/candidates/news.json
+            updates/candidates/news.md
+          if-no-files-found: ignore
+          retention-days: 14
+      - name: Preserve legal failure evidence
+        if: failure() && steps.candidate.outputs.mode == 'law'
+        uses: actions/upload-artifact@v4
+        with:
+          name: legal-publication-failure
+          path: |
+            updates/research/law-evidence.json
+            updates/candidates/law.json
+            updates/candidates/law-verification.json
+            updates/candidates/law.md
+          if-no-files-found: ignore
+          retention-days: 30
