@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 
@@ -22,6 +23,8 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    env:
+      PAGES_ARTIFACT: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - name: Check out the verified source
         uses: actions/checkout@v6
@@ -43,10 +46,29 @@ jobs:
       - name: Upload immutable Pages artifact
         uses: actions/upload-pages-artifact@v4
         with:
+          name: ${{ env.PAGES_ARTIFACT }}
           path: dist
+      - name: Wait for the uploaded artifact to be visible
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in {1..15}; do
+            if gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts" \
+                --method GET -f "name=${PAGES_ARTIFACT}" \
+                --jq '.artifacts | map(select(.expired == false)) | length' | grep -qx 1; then
+              exit 0
+            fi
+            sleep 4
+          done
+          echo "::error::Pages artifact was not visible after 60 seconds"
+          exit 1
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: ${{ env.PAGES_ARTIFACT }}
       - name: Smoke-test public deployment
         env:
           PUBLICATION_ID: design-system-20260821
