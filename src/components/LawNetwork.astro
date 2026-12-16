@@ -1,5 +1,4 @@
 ---
-import NewBadge from "./NewBadge.astro";
 import { CONTENT_CUTOFF, instrumentById, instruments, relationships, news } from "../data/atlas";
 import { categoryAr, instrumentAr, relationshipAr, statusAr, newsAr } from "../data/localization";
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
@@ -74,7 +73,7 @@ const date = (input:string, lang:string) => new Intl.DateTimeFormat(lang,{day:"2
 </section>
 <div class="network-footer"><span data-en={`${records.length} records · ${edges.length} documented links. Arrows run from the source record to the related record.`} data-ar={`${records.length} سجلاً · ${edges.length} علاقة موثقة. تشير الأسهم من السجل المصدر إلى السجل المرتبط.`}>{records.length} records · {edges.length} documented links. Arrows run from the source record to the related record.</span><a href={base+"/relationships/"}><span data-en="Relationship ledger" data-ar="سجل العلاقات">Relationship ledger</span> ↗</a></div>
 <section class="atlas-next"><a class="next-item" href={base+"/instruments/"}><i class="ph ph-books"></i><div><strong data-en="Instrument library" data-ar="مكتبة الأدوات">Instrument library</strong><small data-en={instruments.length+" records across the atlas"} data-ar={instruments.length+" سجلاً في الأطلس"}>{instruments.length} records across the atlas</small></div><i class="ph ph-arrow-right"></i></a>
-{latest&&<a class="next-item" href={base+"/updates/#"+latest.slug}><i class="ph ph-newspaper"></i><div><strong data-en="Latest briefing" data-ar="أحدث إحاطة">Latest briefing</strong><small data-en={latest.title} data-ar={newsAr[latest.id]?.title||latest.title}>{latest.title}</small><NewBadge publishedAt={latest.atlasPublishedAt} /></div><i class="ph ph-arrow-right"></i></a>}</section>
+{latest&&<a class="next-item" href={base+"/updates/#"+latest.slug}><i class="ph ph-newspaper"></i><div><strong data-en="Latest briefing" data-ar="أحدث إحاطة">Latest briefing</strong><small data-en={latest.title} data-ar={newsAr[latest.id]?.title||latest.title}>{latest.title}</small></div><i class="ph ph-arrow-right"></i></a>}</section>
 <script>
   // Each server-rendered link opens its legal record when scripting is unavailable.
   const points = [...document.querySelectorAll<HTMLAnchorElement>(".law-point")].map(link => {

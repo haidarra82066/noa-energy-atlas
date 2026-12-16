@@ -4,7 +4,8 @@ import "../styles/map.css";
 import "../styles/icons.css";
 import "../styles/edition.css";
 import NoaPanel from "../components/NoaPanel.astro";
-import { CONTENT_CUTOFF, instruments } from "../data/atlas";
+import NewBadge from "../components/NewBadge.astro";
+import { CONTENT_CUTOFF, instruments, news } from "../data/atlas";
 import { categoryAr } from "../data/localization";
 
 interface Props {
@@ -31,6 +32,10 @@ const secondaryNav = [
   ["/about/", "About", "حول الأطلس", "ph-house"]
 ] as const;
 const isCurrent = (href: string) => href === "/" ? routePath === "/" : routePath.startsWith(href);
+// A backdated story can be the newest Atlas publication.
+const latestBriefingPublication = routePath === "/"
+  ? news.flatMap((item) => item.atlasPublishedAt ? [item.atlasPublishedAt] : []).sort().at(-1)
+  : undefined;
 const graphCurrent = routePath === "/" || routePath.startsWith("/evidence/");
 const cutoffDate = new Date(`${CONTENT_CUTOFF}T12:00:00Z`);
 const cutoffEn = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(cutoffDate);
@@ -71,7 +76,7 @@ const cutoffAr = new Intl.DateTimeFormat("ar-LB", { day: "numeric", month: "long
       </a>}
       <nav class="edition-tabs" aria-label="Atlas">
         <a href={withBase("/")} aria-current={routePath === "/" ? "page" : undefined}><i class="ph ph-graph" aria-hidden="true"></i><span data-en="Law Network" data-ar="شبكة القوانين">Law Network</span></a>
-        <a href={withBase("/updates/")} aria-current={isCurrent("/updates") ? "page" : undefined}><i class="ph ph-newspaper" aria-hidden="true"></i><span data-en="Energy Briefing" data-ar="إحاطة الطاقة">Energy Briefing</span></a>
+        <a href={withBase("/updates/")} aria-current={isCurrent("/updates") ? "page" : undefined}><i class="ph ph-newspaper" aria-hidden="true"></i><span data-en="Energy Briefing" data-ar="إحاطة الطاقة">Energy Briefing</span><NewBadge publishedAt={latestBriefingPublication} /></a>
       </nav>
       <div class="edition-tools">
         {!edition && <button class="nav-toggle reference-menu" type="button" aria-controls="atlas-sidebar" aria-expanded="false" aria-label="Explore the atlas" data-aria-en="Explore the atlas" data-aria-ar="استكشف الأطلس"><i class="ph ph-list"></i></button>}
