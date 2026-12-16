@@ -1,4 +1,5 @@
 ---
+import NewBadge from "../../components/NewBadge.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import SourceList from "../../components/SourceList.astro";
 import { claimById, instruments, relationships, instrumentById, news } from "../../data/atlas";
@@ -17,7 +18,7 @@ const statusTone=instrument.status === "In force" ? "live" : instrument.status =
 ---
 <BaseLayout title={instrument.shortTitle} description={instrument.summary}>
   <p class="eyebrow"><span data-en={instrument.category} data-ar={categoryAr[instrument.category]}>{instrument.category}</span> · <span data-en={instrument.jurisdiction} data-ar={jurisdictionAr[instrument.jurisdiction]}>{instrument.jurisdiction}</span></p>
-  <header class="page-head"><div><h1 data-en={instrument.title} data-ar={ar?.title}>{instrument.title}</h1><p data-en={instrument.summary} data-ar={ar?.summary}>{instrument.summary}</p></div><div class="cutoff"><span class="pill status-pill" data-tone={statusTone} data-en={instrument.status} data-ar={statusAr[instrument.status]}>{instrument.status}</span><br /><span data-en="Last reviewed" data-ar="آخر مراجعة">Last reviewed</span> <time datetime={instrument.lastReviewed}>{instrument.lastReviewed}</time></div></header>
+  <header class="page-head"><div><h1 data-en={instrument.title} data-ar={ar?.title}>{instrument.title}</h1><p data-en={instrument.summary} data-ar={ar?.summary}>{instrument.summary}</p></div><div class="cutoff"><NewBadge publishedAt={instrument.atlasPublishedAt} /> <span class="pill status-pill" data-tone={statusTone} data-en={instrument.status} data-ar={statusAr[instrument.status]}>{instrument.status}</span><br /><span data-en="Last reviewed" data-ar="آخر مراجعة">Last reviewed</span> <time datetime={instrument.lastReviewed}>{instrument.lastReviewed}</time></div></header>
   <nav class="record-shortcuts" aria-label="Record navigation" data-aria-en="Record navigation" data-aria-ar="التنقل في السجل">
     <a href={`${basePath}/?instrument=${instrument.id.replace(/^ins-/, "")}`}><i class="ph ph-graph" aria-hidden="true"></i><span data-en="Locate on map" data-ar="عرض على الخريطة">Locate on map</span></a>
     <a href="#record-relationships"><i class="ph ph-circles-three" aria-hidden="true"></i><span data-en="Relationships" data-ar="العلاقات">Relationships</span><small>{links.length}</small></a>

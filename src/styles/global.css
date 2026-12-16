@@ -429,7 +429,6 @@ main { margin-inline-start: var(--rail-width); min-height: 78vh; padding: 6.6rem
 .briefing-card-top { display:flex;align-items:center;gap:.5rem;margin-bottom:.45rem; }
 .briefing-topic { padding:.18rem .55rem;border-radius:100vw;color:color-mix(in srgb,var(--news-tone) 88%,var(--ink));background:color-mix(in srgb,var(--news-tone) 14%,transparent);font-size:.62rem;font-weight:780;text-transform:capitalize; }
 .briefing-card-top time { color:var(--muted);font-size:.66rem;font-variant-numeric:tabular-nums; }
-.briefing-new { margin-inline-start:auto;padding:.16rem .46rem;border-radius:100vw;color:#fff;background:var(--news-tone);font-size:.57rem;font-weight:820;letter-spacing:.06em;text-transform:uppercase; }
 .briefing-card h2 { max-width:42rem;margin:0 0 .5rem;font-size:1.12rem;line-height:1.34; }
 .briefing-card summary > p { max-width:46rem;margin:0;color:var(--muted);font-size:.86rem;line-height:1.6; }
 .briefing-more { display:inline-flex;align-items:center;gap:.3rem;margin-top:.6rem;color:var(--accent-strong);font-size:.68rem;font-weight:720; }

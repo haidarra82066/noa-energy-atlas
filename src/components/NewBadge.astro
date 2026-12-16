@@ -1,0 +1,43 @@
+---
+interface Props {
+  publishedAt?: string;
+}
+
+const { publishedAt } = Astro.props;
+---
+{publishedAt && <span class="atlas-new-badge" data-atlas-published-at={publishedAt} data-en="New" data-ar="جديد" hidden>New</span>}
+
+<style>
+  .atlas-new-badge:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+    border-radius: 999px;
+    padding: .16rem .52rem;
+    color: var(--ed-action-ink, #fff);
+    background: var(--ed-action, #245688);
+    font-size: .72rem;
+    font-weight: 700;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+</style>
+
+<script>
+  import { isNewPublication } from "../data/recency";
+
+  const badges = document.querySelectorAll<HTMLElement>("[data-atlas-published-at]");
+  const refresh = () => {
+    const now = Date.now();
+    for (const badge of badges) {
+      badge.hidden = !isNewPublication(badge.dataset.atlasPublishedAt, now);
+    }
+  };
+
+  if (badges.length) {
+    refresh();
+    window.addEventListener("pageshow", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    window.setInterval(refresh, 60_000);
+  }
+</script>
