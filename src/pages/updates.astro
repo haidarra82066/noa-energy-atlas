@@ -1,4 +1,5 @@
 ---
+import NewBadge from "../components/NewBadge.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { news, resolveSources, instrumentById } from "../data/atlas";
 import { instrumentAr, newsAr } from "../data/localization";
@@ -31,7 +32,7 @@ const formatDate=(date:string,locale:string,month:"long"|"short"="short")=>new I
       {news.map((item,index)=>{const ar=newsAr[item.id];const sources=resolveSources(item.sourceIds);const affected=item.instrumentIds.flatMap((id)=>{const instrument=instrumentById.get(id);return instrument?[instrument]:[]});const tone=cardTone(item.tags);const primaryTag=item.tags[0]!;const dateEn=formatDate(item.date,"en-GB");const dateAr=formatDate(item.date,"ar-LB");return <details class="briefing-card" id={item.slug} data-news-tags={item.tags.join(" ")} style={`--news-tone:var(--news-${tone})`} open={index===0}>
         <summary>
           {index===0 && <img class="lead-illustration" src={basePath+"/assets/briefing-grid.webp"} alt="" width="1152" height="768" fetchpriority="high" />}
-          <div class="briefing-card-top"><span class="briefing-topic" data-en={primaryTag} data-ar={tagAr[primaryTag]||primaryTag}>{primaryTag}</span><time datetime={item.date} data-en={dateEn} data-ar={dateAr}>{dateEn}</time>{index<2&&<span class="briefing-new" data-en="Latest" data-ar="الأحدث">Latest</span>}</div>
+          <div class="briefing-card-top"><span class="briefing-topic" data-en={primaryTag} data-ar={tagAr[primaryTag]||primaryTag}>{primaryTag}</span><time datetime={item.date} data-en={dateEn} data-ar={dateAr}>{dateEn}</time><NewBadge publishedAt={item.atlasPublishedAt} /></div>
           <h2 data-en={item.title} data-ar={ar?.title}>{item.title}</h2>
           <p data-en={item.summary} data-ar={ar?.summary}>{item.summary}</p>
           <span class="briefing-more"><span class="open-label" data-en="Read analysis" data-ar="اقرأ التحليل">Read analysis</span><span class="close-label" data-en="Close analysis" data-ar="إغلاق التحليل">Close analysis</span><i class="ph ph-caret-down" aria-hidden="true"></i></span>

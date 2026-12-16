@@ -171,7 +171,6 @@
 .atlas-edition .briefing-card summary { position:relative; padding:24px 0; }
 .atlas-edition .briefing-card h2 { font-family:inherit; font-size:clamp(22px,2vw,31px); font-weight:590; line-height:1.18; letter-spacing:-.035em; color:var(--ed-ink); max-width:40ch; }
 .atlas-edition .briefing-card summary > p { font-size:15px; color:var(--ed-muted); max-width:73ch; }
-.atlas-edition .briefing-card .briefing-new { display:none; }
 .atlas-edition .briefing-card .briefing-topic { background:transparent; color:var(--ed-action); border:0; padding:0; }
 .atlas-edition .briefing-card-top, .atlas-edition .briefing-more { color:var(--ed-muted); }
 .atlas-edition .briefing-card:first-child { border:1px solid var(--ed-line); border-radius:6px; background:var(--plot-bg); overflow:hidden; margin-bottom:22px; }

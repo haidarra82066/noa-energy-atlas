@@ -56,7 +56,7 @@ if(mode==="news"){
     if(reasons.length){decisions.push({candidateId:candidate.id,disposition:"rejected",reasons});continue}
     const sourceInputs=[{title:candidate.title,publisher:candidate.publisher,url:candidate.sourceUrl,publishedAt:candidate.publishedAt,sourceType:candidate.sourceType},...candidate.corroboratingSources];
     const sourceIds=unique(sourceInputs.map((source)=>ensureSource(source,`Automatically published from the ${briefing.researchCutoff} verified evidence run.`)));
-    current.news.push({id:`news-auto-${candidate.slug}`,slug:candidate.slug,date:candidate.eventDate||candidate.publishedAt,title:candidate.title,summary:candidate.summary,significance:candidate.whyItMatters,sourceIds,instrumentIds:candidate.relatedLegalRecordIds,tags:unique(candidate.topics.map((tag)=>tag.toLowerCase()))});
+    current.news.push({id:`news-auto-${candidate.slug}`,slug:candidate.slug,date:candidate.eventDate||candidate.publishedAt,atlasPublishedAt:now,title:candidate.title,summary:candidate.summary,significance:candidate.whyItMatters,sourceIds,instrumentIds:candidate.relatedLegalRecordIds,tags:unique(candidate.topics.map((tag)=>tag.toLowerCase()))});
     for(const correction of candidate.correctionHistory)current.correctionHistory.push({recordId:`news-auto-${candidate.slug}`,...correction});
     publishedSlugs.add(candidate.slug);published++;
     decisions.push({candidateId:candidate.id,recordId:`news-auto-${candidate.slug}`,disposition:"published",sourceIds,verification:candidate.verification});
@@ -80,7 +80,7 @@ if(mode==="news"){
     if(!current.claims.some((claim)=>claim.id===claimId))current.claims.push({id:claimId,text:candidate.claim.text,sourceIds:[sourceId],asOf:candidate.effectiveDate,evidenceType:candidate.claim.evidenceType,confidence:"high",precision:candidate.claim.precision,...(candidate.claim.caveat?{caveat:candidate.claim.caveat}:{})});
     current.claimAr[claimId]={text:candidate.claim.textAr,...(candidate.claim.caveatAr?{caveat:candidate.claim.caveatAr}:{})};
     const existing=allInstruments.find((item)=>item.id===candidate.instrument.id);const previousDetail=current.legalDetails[candidate.instrument.id]||null;
-    const instrument={...candidate.instrument,sourceIds:unique([...(existing?.sourceIds||[]),sourceId]),claimIds:unique([...(existing?.claimIds||[]),claimId]),lastReviewed:today};
+    const instrument={...candidate.instrument,sourceIds:unique([...(existing?.sourceIds||[]),sourceId]),claimIds:unique([...(existing?.claimIds||[]),claimId]),lastReviewed:today,atlasPublishedAt:now};
     if(candidate.action==="add"){current.instruments.push(instrument);ids.add(instrument.id)}else{
       current.instrumentUpdates=current.instrumentUpdates.filter((item)=>item.id!==instrument.id);current.instrumentUpdates.push(instrument);
     }

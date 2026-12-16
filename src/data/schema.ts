@@ -52,7 +52,8 @@ export const instrumentSchema = z.object({
   whyItMatters: z.string().min(30),
   sourceIds: z.array(z.string().regex(/^src-/)).min(1),
   claimIds: z.array(z.string().regex(/^clm-/)).default([]),
-  lastReviewed: z.string().date()
+  lastReviewed: z.string().date(),
+  atlasPublishedAt: z.string().datetime().optional()
 });
 
 export const relationshipSchema = z.object({
@@ -81,6 +82,7 @@ export const newsItemSchema = z.object({
   id: z.string().regex(/^news-/),
   slug: z.string().regex(/^[a-z0-9-]+$/),
   date: z.string().date(),
+  atlasPublishedAt: z.string().datetime().optional(),
   title: z.string().min(8),
   summary: z.string().min(25),
   significance: z.string().min(25),
