@@ -195,10 +195,18 @@
 }
 @media (max-width:760px) {
   .atlas-reference .edition-tools .library-link { display:none; }
-  .edition-bar { display:grid; grid-template-columns:1fr auto; gap:0 6px; padding-top:7px; }
+  .edition-bar { display:grid; grid-template-columns:1fr auto; gap:5px 8px; padding-top:7px; }
   .edition-brand { font-size:18px; }
-  .edition-tabs { grid-column:1 / -1; grid-row:2; gap:24px; }
-  .edition-tabs a { min-height:44px; font-size:13px; }
+  .edition-tabs {
+    grid-column:1 / -1; grid-row:2; display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,1.24fr) minmax(0,.76fr);
+    gap:clamp(6px,2vw,14px); align-items:stretch;
+  }
+  .edition-tabs a {
+    min-height:48px; min-width:0; justify-content:center; align-content:center; flex-wrap:wrap;
+    gap:2px 6px; padding:5px 3px 7px; text-align:center; font-size:13px; line-height:1.2;
+  }
+  .edition-tabs a[aria-current]::after { inset-inline:8px; border-radius:3px 3px 0 0; }
   .edition-tools button,.edition-tools a { min-width:38px; }
   .atlas-edition main,.atlas-edition main.immersive-main { padding-inline:16px; }
   .edition-intro { padding:23px 0 19px; }
@@ -380,11 +388,5 @@
 }
 
 @media (max-width:530px) {
-  .edition-tabs { gap:clamp(.45rem,2.1vw,.85rem); }
-  .edition-tabs a { gap:.3rem; }
-  .edition-tabs .edition-prices-link i { display:none; }
-}
-@media (max-width:370px) {
   .edition-tabs a i { display:none; }
-  .edition-tabs a { font-size:.77rem; }
 }
