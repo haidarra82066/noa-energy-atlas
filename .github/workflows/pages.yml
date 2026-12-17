@@ -71,6 +71,7 @@ jobs:
           artifact_name: ${{ env.PAGES_ARTIFACT }}
       - name: Smoke-test public deployment
         env:
-          PUBLICATION_ID: design-system-20260821
           SMOKE_TIMEOUT_MS: "240000"
-        run: node scripts/smoke-production.mjs https://haidarra82066.github.io/noa-energy-atlas "$PUBLICATION_ID"
+        run: |
+          PUBLICATION_ID="$(node -p "require('./dist/deployment-marker.json').publicationId")"
+          node scripts/smoke-production.mjs https://haidarra82066.github.io/noa-energy-atlas "$PUBLICATION_ID"

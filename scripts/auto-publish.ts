@@ -1,3 +1,5 @@
+import { baselineTariffs, latestTariff, sameTariffAmounts } from "../src/data/tariffs";
+import { tariffEvidenceProblems } from "./tariff-evidence";
 import { appendFile, readFile, rename, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { resolve } from "node:path";
@@ -21,7 +23,7 @@ const before=JSON.stringify(current);
 const allSources=[...sources,...current.sources];
 const allInstruments=[...instruments,...current.instruments,...current.instrumentUpdates];
 
-type Evidence={url:string;finalUrl:string;ok:boolean;priority:number;sourceType:string};
+type Evidence={url:string;finalUrl:string;ok:boolean;priority:number;sourceType:string;excerpt?:string};
 const evidencePacket=JSON.parse(await readFile(resolve(`updates/research/${mode}-evidence.json`),"utf8")) as {researchCutoff:string;researchCutoffIso:string;sources:Evidence[]};
 const evidenceByUrl=new Map<string,Evidence>();
 for(const item of evidencePacket.sources||[])if(item.ok){evidenceByUrl.set(canonical(item.url),item);evidenceByUrl.set(canonical(item.finalUrl),item)}
@@ -53,13 +55,18 @@ if(mode==="news"){
   const publishedSlugs=new Set([...news,...current.news].map((item)=>item.slug));
   for(const candidate of briefing.candidates){
     const reasons=publicationReasons(candidate,evidenceByUrl,legalIds,publishedSlugs);
+    reasons.push(...tariffEvidenceProblems(candidate,evidencePacket.sources,
+      current.news.flatMap(item=>item.tariffSchedule?[item.tariffSchedule]:[]),briefing.coveragePeriod.end));
     if(reasons.length){decisions.push({candidateId:candidate.id,disposition:"rejected",reasons});continue}
     const sourceInputs=[{title:candidate.title,publisher:candidate.publisher,url:candidate.sourceUrl,publishedAt:candidate.publishedAt,sourceType:candidate.sourceType},...candidate.corroboratingSources];
     const sourceIds=unique(sourceInputs.map((source)=>ensureSource(source,`Automatically published from the ${briefing.researchCutoff} verified evidence run.`)));
-    current.news.push({id:`news-auto-${candidate.slug}`,slug:candidate.slug,date:candidate.eventDate||candidate.publishedAt,atlasPublishedAt:now,title:candidate.title,summary:candidate.summary,significance:candidate.whyItMatters,sourceIds,instrumentIds:candidate.relatedLegalRecordIds,tags:unique(candidate.topics.map((tag)=>tag.toLowerCase()))});
+    const tariff = candidate.tariffSchedule;
+    const history = [...baselineTariffs,...current.news.flatMap(item=>item.tariffSchedule?[item.tariffSchedule]:[])];
+    const tariffOnly = tariff ? sameTariffAmounts(latestTariff(history,tariff.kind,briefing.coveragePeriod.end),tariff) : false;
+    current.news.push({id:`news-auto-${candidate.slug}`,slug:candidate.slug,date:candidate.eventDate||candidate.publishedAt,atlasPublishedAt:now,...(tariff?{tariffSchedule:tariff,...(tariffOnly?{tariffOnly:true}:{})}:{}),title:candidate.title,summary:candidate.summary,significance:candidate.whyItMatters,sourceIds,instrumentIds:candidate.relatedLegalRecordIds,tags:unique(candidate.topics.map((tag)=>tag.toLowerCase()))});
     for(const correction of candidate.correctionHistory)current.correctionHistory.push({recordId:`news-auto-${candidate.slug}`,...correction});
     publishedSlugs.add(candidate.slug);published++;
-    decisions.push({candidateId:candidate.id,recordId:`news-auto-${candidate.slug}`,disposition:"published",sourceIds,verification:candidate.verification});
+    decisions.push({candidateId:candidate.id,recordId:`news-auto-${candidate.slug}`,disposition:"published",...(tariff?{tariffKind:tariff.kind,tariffOnly}:{}),sourceIds,verification:candidate.verification});
   }
 }else{
   const briefing=legalPublicationBriefingSchema.parse(JSON.parse(await readFile(resolve("updates/candidates/law.json"),"utf8")));

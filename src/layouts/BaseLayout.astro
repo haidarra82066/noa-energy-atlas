@@ -29,6 +29,7 @@ const secondaryNav = [
   ["/instruments/", "All laws & instruments", "كل القوانين والأدوات", "ph-stack"],
   ["/updates/", "Energy briefing", "إحاطة الطاقة", "ph-newspaper"],
   ["/market/", "Market briefing", "إحاطة السوق", "ph-chart-line-up"],
+  ["/prices/", "Electricity prices", "أسعار الكهرباء", "ph-lightning"],
   ["/about/", "About", "حول الأطلس", "ph-house"]
 ] as const;
 const isCurrent = (href: string) => href === "/" ? routePath === "/" : routePath.startsWith(href);
@@ -77,6 +78,7 @@ const cutoffAr = new Intl.DateTimeFormat("ar-LB", { day: "numeric", month: "long
       <nav class="edition-tabs" aria-label="Atlas">
         <a href={withBase("/")} aria-current={routePath === "/" ? "page" : undefined}><i class="ph ph-graph" aria-hidden="true"></i><span data-en="Law Network" data-ar="شبكة القوانين">Law Network</span></a>
         <a href={withBase("/updates/")} aria-current={isCurrent("/updates") ? "page" : undefined}><i class="ph ph-newspaper" aria-hidden="true"></i><span data-en="Energy Briefing" data-ar="إحاطة الطاقة">Energy Briefing</span><NewBadge publishedAt={latestBriefingPublication} /></a>
+        <a class="edition-prices-link" href={withBase("/prices/")} aria-current={isCurrent("/prices") ? "page" : undefined}><i class="ph ph-lightning" aria-hidden="true"></i><span data-en="Prices" data-ar="الأسعار">Prices</span></a>
       </nav>
       <div class="edition-tools">
         {!edition && <button class="nav-toggle reference-menu" type="button" aria-controls="atlas-sidebar" aria-expanded="false" aria-label="Explore the atlas" data-aria-en="Explore the atlas" data-aria-ar="استكشف الأطلس"><i class="ph ph-list"></i></button>}

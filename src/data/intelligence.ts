@@ -1,3 +1,4 @@
+import { tariffScheduleSchema } from "./tariffs";
 import { z } from "zod";
 
 export const EDITORIAL_TIMEZONE = "Asia/Beirut";
@@ -104,6 +105,7 @@ export const normalizedNewsCandidateSchema = z.object({
     whatToWatchNext: z.string().min(20)
   }),
   projectStage: projectStageSchema.nullable(),
+  tariffSchedule: tariffScheduleSchema.optional(),
   numericalClaims: z.array(z.object({
     value: z.number(),
     unit: z.string().min(1),

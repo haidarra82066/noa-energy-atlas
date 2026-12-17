@@ -34,6 +34,8 @@ jobs:
       RELEASE_WORKFLOW: ${{ github.event.workflow_run.name }}
       URL: https://haidarra82066.github.io
       BASE_PATH: /noa-energy-atlas
+      CANDIDATE_ARTIFACT: atlas-candidate-${{ github.run_id }}-${{ github.run_attempt }}
+      ROLLBACK_ARTIFACT: atlas-rollback-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -109,13 +111,13 @@ jobs:
         if: steps.release.outputs.public_changed == 'true'
         uses: actions/upload-pages-artifact@v4
         with:
-          name: atlas-candidate
+          name: ${{ env.CANDIDATE_ARTIFACT }}
           path: dist
       - name: Upload rollback artifact
         if: steps.release.outputs.public_changed == 'true'
         uses: actions/upload-pages-artifact@v4
         with:
-          name: atlas-rollback
+          name: ${{ env.ROLLBACK_ARTIFACT }}
           path: rollback-dist
       - name: Wait for both Pages artifacts to be visible
         if: steps.release.outputs.public_changed == 'true'
@@ -126,7 +128,7 @@ jobs:
           set -euo pipefail
           for i in {1..10}; do
             if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" |
-              jq -e '([.artifacts[] | select(.expired == false) | .name] | index("atlas-candidate") != null and index("atlas-rollback") != null)' >/dev/null; then
+              jq -e --arg candidate "$CANDIDATE_ARTIFACT" --arg rollback "$ROLLBACK_ARTIFACT" '([.artifacts[] | select(.expired == false) | .name] | (map(select(. == $candidate)) | length) == 1 and (map(select(. == $rollback)) | length) == 1)' >/dev/null; then
               exit 0
             fi
             sleep 3
@@ -144,7 +146,7 @@ jobs:
         id: deploy
         uses: actions/deploy-pages@v4
         with:
-          artifact_name: atlas-candidate
+          artifact_name: ${{ env.CANDIDATE_ARTIFACT }}
       - name: Smoke-test exact public marker
         if: steps.release.outputs.public_changed == 'true'
         env:
@@ -170,7 +172,7 @@ jobs:
         id: rollback
         uses: actions/deploy-pages@v4
         with:
-          artifact_name: atlas-rollback
+          artifact_name: ${{ env.ROLLBACK_ARTIFACT }}
       - name: Verify restored marker
         if: failure() && steps.rollback.outcome == 'success'
         env:

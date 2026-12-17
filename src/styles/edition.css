@@ -378,3 +378,13 @@
     80%, 100% { opacity:0; stroke-dashoffset:-99.8; }
   }
 }
+
+@media (max-width:530px) {
+  .edition-tabs { gap:clamp(.45rem,2.1vw,.85rem); }
+  .edition-tabs a { gap:.3rem; }
+  .edition-tabs .edition-prices-link i { display:none; }
+}
+@media (max-width:370px) {
+  .edition-tabs a i { display:none; }
+  .edition-tabs a { font-size:.77rem; }
+}

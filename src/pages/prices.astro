@@ -1,0 +1,150 @@
+---
+import { createHash } from "node:crypto";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import publications from "../data/automated-publications.json";
+import { baselineTariffs, beirutDate, latestTariff, tariffScheduleSchema } from "../data/tariffs";
+
+const rates=[...baselineTariffs,...publications.news.flatMap((item:{tariffSchedule?:unknown})=>
+  item.tariffSchedule?[tariffScheduleSchema.parse(item.tariffSchedule)]:[])];
+const grid=latestTariff(rates,"edl-residential",beirutDate())!;
+const generator=latestTariff(rates,"generator",beirutDate())!;
+const version=createHash("sha256").update(JSON.stringify([grid,generator])).digest("hex").slice(0,20);
+const generatorIsBaseline=generator===baselineTariffs[1];
+const gridIsBaseline=grid===baselineTariffs[0];
+const number=new Intl.NumberFormat("en-US");
+const date = (value:string, locale:string, monthOnly=false) => new Intl.DateTimeFormat(locale,
+  {timeZone:"UTC", month:"long",year:"numeric",...(!monthOnly?{day:"numeric"}:{})}).format(new Date(value+"T12:00:00Z"));
+const generatorOptions=generator.extra5ALbp===null?[5,10]:[5,10,15,20,25,30,40,50,60,80,100];
+const base=import.meta.env.BASE_URL.replace(/\/$/,"");
+---
+<BaseLayout title="Electricity prices" description="Lebanon's EDL rates, regulated generator tariffs, and a private electricity-bill calculator." path="/prices/">
+  <div class="price-page" data-tariff-page data-tariff-version={version} data-grid-period={grid.effectiveFrom} data-generator-period={generator.effectiveFrom}
+    data-grid-issue={grid.issuedOn} data-generator-issue={generator.issuedOn}>
+    <header class="price-intro">
+      <p class="eyebrow" data-en="Lebanon · household electricity" data-ar="لبنان · الكهرباء المنزلية">Lebanon · household electricity</p>
+      <h1 data-en="Electricity prices" data-ar="أسعار الكهرباء">Electricity prices</h1>
+      <p data-en="Check the rates for each of your two bills. Published tariffs and prices people report paying are shown separately." data-ar="تحقّق من تعرفة كل من فاتورتيك. نعرض التعرفات المنشورة منفصلةً عن الأسعار التي يبلّغ السكان أنهم يدفعونها.">Check the rates for each of your two bills. Published tariffs and prices people report paying are shown separately.</p>
+    </header>
+    <div class="price-schedules">
+      <article class="card price-schedule" aria-labelledby="price-edl">
+        <p class="eyebrow"><i class="ph ph-lightning" aria-hidden="true"></i> <span data-en="Public grid · residential" data-ar="الشبكة العامة · سكني">Public grid · residential</span></p>
+        <h2 id="price-edl" data-en="Électricité du Liban" data-ar="مؤسسة كهرباء لبنان">Électricité du Liban</h2>
+        <p class="price-stamp"><span data-en="Effective from" data-ar="نافذة من">Effective from</span> <time datetime={grid.effectiveFrom} data-en={date(grid.effectiveFrom,"en-GB")} data-ar={date(grid.effectiveFrom,"ar-LB")}>{date(grid.effectiveFrom,"en-GB")}</time></p>
+        <dl class="price-rates">
+          <div><dt data-en={`First ${grid.firstBlockKwh} kWh per month`} data-ar={`أول ${grid.firstBlockKwh} ك.و.س شهرياً`}>First {grid.firstBlockKwh} kWh per month</dt><dd><b dir="ltr">${(grid.firstRateCents/100).toFixed(2)}</b><small data-en="/ kWh" data-ar="/ ك.و.س">/ kWh</small></dd></div>
+          <div><dt data-en="Each additional kWh" data-ar="لكل ك.و.س إضافية">Each additional kWh</dt><dd><b dir="ltr">${(grid.excessRateCents/100).toFixed(2)}</b><small data-en="/ kWh" data-ar="/ ك.و.س">/ kWh</small></dd></div>
+        </dl>
+        <p class="price-note" data-en="Energy rates only. Fixed bill charges, taxes, and the billing exchange rate are not included here." data-ar="هذه أسعار الطاقة فقط، ولا تشمل الرسوم الثابتة أو الضرائب أو سعر الصرف المستخدم للفوترة.">Energy rates only. Fixed bill charges, taxes, and the billing exchange rate are not included here.</p>
+        <p class="price-sources"><a href={grid.sourceUrl} data-en="EDL billing source" data-ar="مصدر الفوترة الرسمي">EDL billing source</a>{gridIsBaseline&&<> · <a href="https://taqteklb.com/en/electricity/" data-en="Tariff cross-check" data-ar="مرجع للمقارنة">Tariff cross-check</a></>}</p>
+        {gridIsBaseline&&<p class="price-note"><a href="https://pcm.gov.lb/documents/41220/" data-en="Fuel-linked tariff proposal" data-ar="مقترح التعرفة المرتبطة بالوقود">Fuel-linked tariff proposal</a> <span data-en="is not included in these rates." data-ar="غير مشمول في هذه التعرفة.">is not included in these rates.</span></p>}
+      </article>
+      <article class="card price-schedule" aria-labelledby="price-generator">
+        <p class="eyebrow"><i class="ph ph-lightning" aria-hidden="true"></i> <span data-en="Private generators · regulated rate" data-ar="المولدات الخاصة · التعرفة الرسمية">Private generators · regulated rate</span></p>
+        <h2 id="price-generator" data-en="Ministry of Energy and Water" data-ar="وزارة الطاقة والمياه">Ministry of Energy and Water</h2>
+        <p class="price-stamp"><span data-en="Billing month:" data-ar="شهر الفوترة:">Billing month:</span> <time datetime={generator.effectiveFrom} data-en={date(generator.effectiveFrom,"en-GB",true)} data-ar={date(generator.effectiveFrom,"ar-LB",true)}>{date(generator.effectiveFrom,"en-GB",true)}</time> · <span data-en="Issued" data-ar="صدر في">Issued</span> <time datetime={generator.issuedOn} data-en={date(generator.issuedOn,"en-GB")} data-ar={date(generator.issuedOn,"ar-LB")}>{date(generator.issuedOn,"en-GB")}</time></p>
+        <dl class="price-rates">
+          <div><dt data-en="Standard metered rate" data-ar="التعرفة العادية بالعداد">Standard metered rate</dt><dd><b>{number.format(generator.standardLbpPerKwh)}</b><small data-en="LBP / kWh" data-ar="ل.ل. / ك.و.س">LBP / kWh</small></dd></div>
+          <div><dt data-en="Qualifying-area rate" data-ar="تعرفة المناطق المؤهلة">Qualifying-area rate</dt><dd>{generator.eligibleLbpPerKwh===null?<small data-en="Not verified" data-ar="لم يتم التحقق">Not verified</small>:<><b>{number.format(generator.eligibleLbpPerKwh)}</b><small data-en="LBP / kWh" data-ar="ل.ل. / ك.و.س">LBP / kWh</small></>}</dd></div>
+        </dl>
+        <p class="price-note"><strong data-en="Fixed monthly charge:" data-ar="الرسم الشهري الثابت:">Fixed monthly charge:</strong> <b>{number.format(generator.fee5ALbp)}</b> <span data-en="LBP for 5 A," data-ar="ل.ل. لـ ٥ أمبير،">LBP for 5 A,</span> <b>{number.format(generator.fee10ALbp)}</b> <span data-en="LBP for 10 A" data-ar="ل.ل. لـ ١٠ أمبير">LBP for 10 A</span>{generator.extra5ALbp!==null&&<> · <b>+{number.format(generator.extra5ALbp)}</b> <span data-en="LBP per additional 5 A" data-ar="ل.ل. لكل ٥ أمبير إضافية">LBP per additional 5 A</span></>}.</p>
+        <p class="price-note" data-en="Check the month’s bulletin before using the higher rate. Eligibility is not assigned by district." data-ar="راجع بيان الشهر قبل تطبيق التعرفة الأعلى. لا يُحدَّد الاستحقاق بمجرد معرفة القضاء.">Check the month’s bulletin before using the higher rate. Eligibility is not assigned by district.</p>
+        {generatorIsBaseline&&<p class="price-note" data-en="The November bulletin specifies urban networks extending over 300 m, or villages above 700 m. This is the last verified month shown, not a December rate." data-ar="يحدد بيان تشرين الثاني شبكات التوزيع في المدن التي تتجاوز ٣٠٠ متر أو القرى فوق ٧٠٠ متر. هذه آخر تعرفة شهرية موثقة هنا، وليست تعرفة كانون الأول.">The November bulletin specifies urban networks extending over 300 m, or villages above 700 m. This is the last verified month shown, not a December rate.</p>}
+        <p class="price-sources"><a href={generator.sourceUrl} data-en="Official tariff source" data-ar="مصدر التعرفة الرسمي">Official tariff source</a>{generatorIsBaseline&&<> · <a href="https://www.elnashra.com/news/show/1810958/" data-en="Full November bulletin (reproduced)" data-ar="بيان تشرين الثاني الكامل (منقول)">Full November bulletin (reproduced)</a></>} · <a href={`${base}/instruments/private-generator-metering-and-tariff-rules/`} data-en="Metering and billing rules" data-ar="قواعد العدادات والفوترة">Metering and billing rules</a></p>
+      </article>
+    </div>
+
+    <section class="card price-calculator" aria-labelledby="calculator-title">
+      <h2 id="calculator-title" data-en="Check your bill" data-ar="تحقّق من فاتورتك">Check your bill</h2>
+      <p data-en="Enter the kWh on each meter separately. Nothing is uploaded or saved. Estimates exclude VAT, arrears, credits and non-energy charges unless shown." data-ar="أدخل الاستهلاك لكل عداد على حدة. لا تُرفع البيانات ولا تُحفظ. لا تشمل التقديرات ضريبة القيمة المضافة أو المتأخرات أو الأرصدة أو الرسوم الأخرى ما لم تُذكر.">Enter the kWh on each meter separately. Nothing is uploaded or saved. Estimates exclude VAT, arrears, credits and non-energy charges unless shown.</p>
+      <form id="price-form" class="price-calculator-grid" autocomplete="off" data-grid={JSON.stringify(grid)} data-generator={JSON.stringify(generator)}>
+        <fieldset>
+          <legend data-en="Public grid" data-ar="الشبكة العامة">Public grid</legend>
+          <div class="price-fields">
+            <label><span data-en="EDL meter · kWh" data-ar="عداد المؤسسة · ك.و.س">EDL meter · kWh</span><input id="price-grid-kwh" type="number" inputmode="decimal" min="0" max="100000" step="any" value="100" required /></label>
+            {grid.fixedCentsPerAmp!==null&&<label><span data-en="Subscribed amps" data-ar="أمبير الاشتراك">Subscribed amps</span><input id="price-grid-amps" type="number" inputmode="numeric" min="1" max="200" value="10" required /></label>}
+          </div>
+          <div class="price-result" aria-live="polite">
+            <span data-en={grid.fixedCentsPerAmp===null?"EDL energy subtotal":"EDL energy and capacity"} data-ar={grid.fixedCentsPerAmp===null?"كلفة طاقة المؤسسة":"طاقة المؤسسة والقدرة"}>{grid.fixedCentsPerAmp===null?"EDL energy subtotal":"EDL energy and capacity"}</span>
+            <output id="price-grid-result" dir="ltr">—</output>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend data-en="Private generator" data-ar="المولد الخاص">Private generator</legend>
+          <div class="price-fields">
+            <label><span data-en="Generator meter · kWh" data-ar="عداد المولد · ك.و.س">Generator meter · kWh</span><input id="price-gen-kwh" type="number" inputmode="decimal" min="0" max="100000" step="any" value="100" required /></label>
+            <label><span data-en="Subscribed amps" data-ar="أمبير الاشتراك">Subscribed amps</span><select id="price-gen-amps">{generatorOptions.map(amp=><option value={amp}>{amp} A</option>)}</select></label>
+            <label class="price-wide"><span data-en="Rate on the bill" data-ar="التعرفة في الفاتورة">Rate on the bill</span><select id="price-gen-zone"><option value="standard" data-en="Standard rate" data-ar="التعرفة العادية">Standard rate</option>{generator.eligibleLbpPerKwh!==null&&<option value="higher" data-en="Qualifying-area rate" data-ar="تعرفة المنطقة المؤهلة">Qualifying-area rate</option>}</select></label>
+          </div>
+          <div class="price-result" aria-live="polite"><span data-en="Generator estimate · before tax" data-ar="تقدير فاتورة المولد · قبل الضريبة">Generator estimate · before tax</span><output id="price-gen-result" dir="ltr">—</output></div>
+        </fieldset>
+      </form>
+      <noscript><p>Enable JavaScript for the calculator. يمكنك تفعيل جافاسكريبت لاستخدام الحاسبة.</p></noscript>
+    </section>
+
+    <section class="card price-observed" aria-labelledby="observed-title">
+      <div>
+        <p class="eyebrow" data-en="Separate from the official tariff" data-ar="منفصلة عن التعرفة الرسمية">Separate from the official tariff</p>
+        <h2 id="observed-title" data-en="Reported prices by district" data-ar="الأسعار المبلّغ عنها حسب القضاء">Reported prices by district</h2>
+        <p data-en="MoteurIndex shows crowd-reported prices, not official rates. Check the billing month and report count. Metered $/kWh and flat $/A per month are not comparable." data-ar="يعرض مؤشر المولد أسعاراً أبلغ عنها السكان، لا تعرفات رسمية. تحقّق من شهر الفوترة وعدد البلاغات، ولا تقارن سعر الكيلوواط ساعة باشتراك الأمبير الشهري.">MoteurIndex shows crowd-reported prices, not official rates. Check the billing month and report count. Metered $/kWh and flat $/A per month are not comparable.</p>
+      </div>
+      <a href="https://moteurindex.com/" class="price-map-link"><span data-en="Open the price map" data-ar="افتح خريطة الأسعار">Open the price map</span><i class="ph ph-arrow-square-out" aria-hidden="true"></i></a>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  import { estimateGrid, estimateGenerator } from "../data/tariff-calculator";
+  import type { GridTariff, GeneratorTariff } from "../data/tariffs";
+  const form=document.querySelector<HTMLFormElement>("#price-form");
+  if(form){
+    const grid=JSON.parse(form.dataset.grid!) as GridTariff;
+    const generator=JSON.parse(form.dataset.generator!) as GeneratorTariff;
+    const value=(id:string)=>document.querySelector<HTMLInputElement>(id)?.valueAsNumber??NaN;
+    const select=(id:string)=>document.querySelector<HTMLSelectElement>(id)?.value;
+    const update=()=>{
+      const locale=document.documentElement.lang==="ar"?"ar-LB":"en-GB";
+      const gridEstimate=estimateGrid(grid,value("#price-grid-kwh"),grid.fixedCentsPerAmp===null?5:value("#price-grid-amps"));
+      const genEstimate=estimateGenerator(generator,value("#price-gen-kwh"),Number(select("#price-gen-amps")),select("#price-gen-zone")==="higher");
+      const usd=new Intl.NumberFormat(locale,{style:"currency",currency:"USD",currencyDisplay:"narrowSymbol"});
+      const lbp=new Intl.NumberFormat(locale,{maximumFractionDigits:0});
+      document.querySelector<HTMLOutputElement>("#price-grid-result")!.value=gridEstimate?usd.format(gridEstimate.total??gridEstimate.energy):"—";
+      document.querySelector<HTMLOutputElement>("#price-gen-result")!.value=genEstimate?`${lbp.format(genEstimate.total)} ${locale==="ar-LB"?"ل.ل.":"LBP"}`:"—";
+    };
+    form.addEventListener("input",update);
+    form.addEventListener("change",update);
+    form.addEventListener("submit",event=>event.preventDefault());
+    window.addEventListener("noa:locale",update);
+    update();
+  }
+</script>
+
+<style>
+  .price-page { display:grid; gap:1rem; padding-block:clamp(1rem,3vw,2.4rem); }
+  .price-intro { max-width:44rem; }
+  .price-intro h1 { margin:.3rem 0 .45rem; font-size:clamp(2rem,4.7vw,3.8rem); line-height:1.04; letter-spacing:-.04em; }
+  .price-intro p:not(.eyebrow), .price-calculator>p, .price-observed p:not(.eyebrow) { color:var(--muted); line-height:1.5; margin:.4rem 0 0; }
+  .price-page .eyebrow { color:var(--accent-strong); }
+  .price-schedules,.price-calculator-grid { display:grid; gap:.9rem; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .price-page .card { padding:clamp(.85rem,2.5vw,1.35rem); }
+  .price-page h2 { font-size:clamp(1.2rem,2.6vw,1.7rem); margin:.35rem 0; letter-spacing:-.02em; line-height:1.2; }
+  .price-stamp,.price-note,.price-sources { color:var(--muted); font-size:.82rem; margin:.55rem 0 0; line-height:1.5; }
+  .price-rates { margin:.85rem 0; }
+  .price-rates div { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:.45rem; padding:.55rem 0; border-top:1px solid var(--line); }
+  .price-rates dt { font-size:.9rem; font-weight:600; }
+  .price-rates dd { margin:0; text-align:end; }
+  .price-rates b { display:block; font-size:1.32rem; line-height:1.15; font-variant-numeric:tabular-nums; color:var(--accent-strong); }
+  .price-rates small { font-size:.72rem; color:var(--muted); }
+  .price-calculator-grid { margin-top:1rem; }
+  .price-calculator-grid fieldset { min-inline-size:0; margin:0; border:1px solid var(--line); border-radius:.55rem; padding:.75rem; }
+  .price-calculator-grid legend { padding-inline:.25rem; font-weight:700; }
+  .price-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.55rem; }
+  .price-fields label { display:grid; min-width:0; gap:.3rem; font-size:.8rem; }
+  .price-fields :is(input,select) { width:100%; min-width:0; min-height:44px; padding:.35rem .45rem; border:1px solid var(--line-strong); border-radius:.35rem; background:var(--paper); color:var(--ink); font:inherit; font-size:16px; }
+  .price-wide { grid-column:1/-1; }
+  .price-result { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:.35rem; margin-top:.75rem; border-radius:.4rem; background:var(--accent-soft); padding:.55rem .65rem; font-size:.84rem; }
+  .price-result output { font-weight:750; font-variant-numeric:tabular-nums; }
+  .price-observed { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.7rem; }
+  .price-observed div { flex:1 1 19rem; }
+  .price-map-link { display:inline-flex; min-height:44px; align-items:center; gap:.4rem; font-weight:700; }
+  @media(max-width:46rem) { .price-schedules,.price-calculator-grid { grid-template-columns:1fr; } }
+</style>
