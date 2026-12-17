@@ -3,12 +3,14 @@ import { instruments, relationships, resolveSources } from "../data/atlas";
 import { categoryAr, instrumentAr, relationshipAr, statusAr } from "../data/localization";
 import { legalDetails } from "../data/legal-details";
 import SectorMap from "./SectorMap.astro";
+import NewBadge from "./NewBadge.astro";
 
 interface Props { immersive?: boolean; }
 const { immersive = false } = Astro.props;
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 const withBase = (target:string) => `${basePath}${target}`;
 const categories = ["Electricity", "Renewables", "Climate", "Petroleum", "Finance", "Institutions"] as const;
+const phoneIcons = { Electricity:"lightning", Renewables:"sun", Climate:"cloud-sun", Petroleum:"drop", Finance:"chart-line-up", Institutions:"bank" };
 const fields: Record<string, {d:string; tx:number; ty:number; view:[number,number,number,number]}> = {
   Electricity: { d:"M360 62 C510 26 945 35 1067 116 C1152 174 1134 438 1002 490 C826 560 493 524 370 430 C282 362 269 107 360 62Z", tx:700, ty:82, view:[270,25,900,520] },
   Institutions: { d:"M45 174 C127 121 384 130 448 213 C503 285 472 526 383 573 C274 631 77 572 38 475 C2 387 -23 218 45 174Z", tx:224, ty:176, view:[0,105,505,535] },
@@ -59,7 +61,7 @@ const connectedFor = (id:string) => relationships.filter((rel) => rel.from === i
   return { id:otherId, title:other?.shortTitle || otherId, titleAr:instrumentAr[otherId]?.shortTitle || other?.shortTitle || otherId, slug:other?.slug || "", label:rel.label, labelAr:relationshipAr[rel.id] || rel.label };
 });
 ---
-<section class:list={["knowledge-workspace", immersive && "knowledge-workspace--immersive"]} aria-labelledby="knowledge-title">
+<section class:list={["knowledge-workspace", immersive && "knowledge-workspace--immersive"]} aria-labelledby="knowledge-title" data-phone-view={immersive ? "browse" : undefined}>
   <header class="map-heading">
     <div class:list={[immersive && "visually-hidden"]}>
       {immersive ? <h1 id="knowledge-title" data-en="Lebanon’s energy law map" data-ar="خريطة قوانين الطاقة في لبنان">Lebanon’s energy law map</h1> : <h2 id="knowledge-title" data-en="Explore the map" data-ar="استكشف الخريطة">Explore the map</h2>}
@@ -75,6 +77,10 @@ const connectedFor = (id:string) => relationships.filter((rel) => rel.from === i
       <div class="atlas-results" id="atlas-results" hidden></div>
     </div>
   </header>
+  {immersive && <div class="phone-atlas-switch" role="group" aria-label="Atlas view" data-aria-en="Atlas view" data-aria-ar="عرض الأطلس">
+    <button type="button" data-phone-view-switch="browse" aria-controls="phone-atlas-browse" aria-pressed="true"><i class="ph ph-list" aria-hidden="true"></i><span data-en="Browse" data-ar="تصفّح">Browse</span></button>
+    <button type="button" data-phone-view-switch="map" aria-controls="graph-stage" aria-pressed="false"><i class="ph ph-graph" aria-hidden="true"></i><span data-en="Map" data-ar="الخريطة">Map</span></button>
+  </div>}
   <div class="map-frame">
     {!immersive && <div class="map-strip">
       <div class="map-modes" role="group" aria-label="Map view" data-aria-en="Map view" data-aria-ar="عرض الخريطة">
@@ -89,6 +95,39 @@ const connectedFor = (id:string) => relationships.filter((rel) => rel.from === i
       <select id="sector-jump"><option value="" data-en="All records" data-ar="كل السجلات">All records</option>{categories.map(category => <option value={category} data-en={category} data-ar={categoryAr[category]}>{category}</option>)}</select>
       {!immersive && <button type="button" id="map-share" aria-label="Copy view link" data-aria-en="Copy view link" data-aria-ar="نسخ رابط العرض"><i class="ph ph-link" aria-hidden="true"></i><span data-en="Copy view link" data-ar="نسخ رابط العرض">Copy view link</span></button>}
     </nav>
+    {immersive && <section class="phone-atlas-browse" id="phone-atlas-browse" aria-label="Browse energy records" data-aria-en="Browse energy records" data-aria-ar="تصفّح سجلات الطاقة">
+      <div id="phone-sector-index">
+        <p class="phone-atlas-kicker" data-en="LEBANON · ENERGY LAW" data-ar="لبنان · قوانين الطاقة">LEBANON · ENERGY LAW</p>
+        <h2 tabindex="-1" id="phone-sector-title" data-en="Explore by sector" data-ar="استكشف حسب القطاع">Explore by sector</h2>
+        <p class="phone-atlas-summary" data-en="Browse records by topic, or open the map to see how they connect." data-ar="تصفّح السجلات حسب الموضوع أو افتح الخريطة لترى الروابط بينها.">Browse records by topic, or open the map to see how they connect.</p>
+        <ul class="phone-sector-grid">
+          {categories.map(category => {
+            const total = instruments.filter(item => item.category === category).length;
+            return <li><a href={withBase(`/?category=${encodeURIComponent(category)}`)} data-graph-filter={category} style={`--sector:var(--cat-${category.toLowerCase()})`}>
+              <i class={`ph ph-${phoneIcons[category]}`} aria-hidden="true"></i>
+              <span><strong data-en={category} data-ar={categoryAr[category]}>{category}</strong><small data-en={`${total} records`} data-ar={`${total} سجلات`}>{total} records</small></span>
+              <i class="ph ph-arrow-right phone-chevron" aria-hidden="true"></i>
+            </a></li>;
+          })}
+        </ul>
+        <div class="phone-atlas-index-footer"><p class="phone-atlas-total"><span>{instruments.length} <span data-en="records" data-ar="سجلات">records</span></span><span aria-hidden="true">·</span><span>{relationships.length} <span data-en="documented links" data-ar="روابط موثّقة">documented links</span></span></p>
+        <a href={withBase("/instruments/")}><span data-en="All records" data-ar="كل السجلات">All records</span><i class="ph ph-arrow-right phone-chevron" aria-hidden="true"></i></a></div>
+      </div>
+      <div id="phone-record-index" hidden>
+        <button type="button" class="phone-atlas-back" id="phone-back"><i class="ph ph-arrow-left" aria-hidden="true"></i><span data-en="All sectors" data-ar="كل القطاعات">All sectors</span></button>
+        <h2 tabindex="-1" id="phone-record-title"></h2>
+        <p class="phone-result-count" role="status"><strong id="phone-result-count"></strong> <span data-en="records found" data-ar="سجلات مطابقة">records found</span></p>
+        <p id="phone-no-matches" hidden data-en="No matching records. Try another search or return to all sectors." data-ar="لا توجد سجلات مطابقة. جرّب بحثاً آخر أو عُد إلى كل القطاعات.">No matching records. Try another search or return to all sectors.</p>
+        <ul class="phone-record-list">
+          {instruments.map(item => <li data-phone-record={item.id}>
+            <a href={withBase(`/instruments/${item.slug}/`)} data-preview-record={item.id}>
+              <span class="phone-record-text"><strong data-en={item.shortTitle} data-ar={instrumentAr[item.id]?.shortTitle || item.shortTitle}>{item.shortTitle}</strong><small><span data-en={item.category} data-ar={categoryAr[item.category]}>{item.category}</span> · {item.year}</small></span>
+              <NewBadge publishedAt={item.atlasPublishedAt} /><i class="ph ph-arrow-right phone-chevron" aria-hidden="true"></i>
+            </a>
+          </li>)}
+        </ul>
+      </div>
+    </section>}
     <div class="graph-stage" id="graph-stage" data-mode={immersive ? "records" : "sectors"} data-full-map={immersive ? "true" : undefined}>
     {!immersive && <SectorMap />}
     <span class="compact-sector-name" id="compact-sector-name"></span>
@@ -102,6 +141,7 @@ const connectedFor = (id:string) => relationships.filter((rel) => rel.from === i
       <desc id="knowledge-description" data-en="An interactive neural map showing Lebanon's energy laws, institutions, plans and projects. Moving signals trace documented legal and institutional relationships." data-ar="خريطة عصبية تفاعلية تعرض قوانين الطاقة في لبنان ومؤسساتها وخططها ومشاريعها. تتبع الإشارات المتحركة العلاقات القانونية والمؤسسية الموثقة.">An interactive neural map showing Lebanon's energy laws, institutions, plans and projects. Moving signals trace documented legal and institutional relationships.</desc>
       <defs>
         <marker id="relationship-arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="context-stroke"/></marker>
+        {immersive && <marker id="phone-relationship-arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" /></marker>}
         <filter id="node-glow" x="-40%" y="-80%" width="180%" height="260%"><feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#25334a" flood-opacity=".13"/></filter>
       </defs>
       <g class="cluster-layer" aria-hidden="true">
@@ -203,6 +243,19 @@ const connectedFor = (id:string) => relationships.filter((rel) => rel.from === i
   const clusters = [...document.querySelectorAll<SVGGElement>(".graph-cluster")];
   const nodeById = new Map(nodes.map((node)=>[node.dataset.node || "",node]));
   const narrowMap = matchMedia("(max-width: 42rem)");
+  const workspace = stage?.closest<HTMLElement>(".knowledge-workspace");
+  const phoneBrowse = document.querySelector<HTMLElement>("#phone-atlas-browse");
+  const phoneSectors = document.querySelector<HTMLElement>("#phone-sector-index");
+  const phoneRecords = document.querySelector<HTMLElement>("#phone-record-index");
+  const phoneRecordTitle = document.querySelector<HTMLElement>("#phone-record-title");
+  const phoneCount = document.querySelector<HTMLElement>("#phone-result-count");
+  const phoneEmpty = document.querySelector<HTMLElement>("#phone-no-matches");
+  const phoneRows = [...document.querySelectorAll<HTMLElement>("[data-phone-record]")];
+  const phoneSwitches = [...document.querySelectorAll<HTMLButtonElement>("[data-phone-view-switch]")];
+  const browsingOnPhone = () => fullMap && narrowMap.matches && workspace?.dataset.phoneView === "browse";
+  let lastPhoneSector: HTMLElement | null = null;
+  let phoneContext = "";
+
   const originalNodes = nodes.map(node => {
     const body = node.querySelector<SVGRectElement>(".node-body")!;
     return {node, body, x: Number(node.dataset.cx), y: Number(node.dataset.cy),
@@ -249,7 +302,7 @@ const connectedFor = (id:string) => relationships.filter((rel) => rel.from === i
   const visible=(node:SVGElement)=>!node.hasAttribute("hidden");
   const updateEdges=()=>edges.forEach((edge)=>{const a=nodeById.get(edge.dataset.from||""),b=nodeById.get(edge.dataset.to||"");edge.toggleAttribute("hidden",!a||!b||!visible(a)||!visible(b))});
   const updateUrl=()=>{const p=new URLSearchParams();if(activeCategory)p.set("category",activeCategory);if(activeScope)p.set("scope",activeScope);if(activeKind)p.set("kind",activeKind);if(query?.value.trim())p.set("q",query.value.trim());if(selectedId)p.set("instrument",selectedId.replace("ins-", ""));if(!fullMap && !p.size && mode==="records")p.set("view","records");history.replaceState(null,"",`${location.pathname}${p.size?`?${p}`:""}`)};
-  const renderResults=(term:string,matches:SVGElement[])=>{if(!resultBox)return;if(!term||selectedId){resultBox.hidden=true;resultBox.innerHTML="";return}const ar=document.documentElement.lang==="ar";resultBox.hidden=false;resultBox.innerHTML=matches.length?matches.slice(0,6).map((node)=>`<button type="button" data-result-node="${node.dataset.node}"><span>${ar?node.dataset.shortAr:node.dataset.shortEn}</span><small>${ar?node.dataset.categoryAr:node.dataset.category} · ${node.dataset.year}</small></button>`).join(""):`<p>${ar?"لا توجد نتائج في الخريطة":"No map results"}</p>`;resultBox.querySelectorAll<HTMLButtonElement>("[data-result-node]").forEach((button)=>button.addEventListener("click",()=>{const node=nodeById.get(button.dataset.resultNode||"");if(node){openInspector(node);inspectorTrigger=query}resultBox.hidden=true}))};
+  const renderResults=(term:string,matches:SVGElement[])=>{if(!resultBox)return;if(!term||selectedId||browsingOnPhone()){resultBox.hidden=true;resultBox.innerHTML="";return}const ar=document.documentElement.lang==="ar";resultBox.hidden=false;resultBox.innerHTML=matches.length?matches.slice(0,6).map((node)=>`<button type="button" data-result-node="${node.dataset.node}"><span>${ar?node.dataset.shortAr:node.dataset.shortEn}</span><small>${ar?node.dataset.categoryAr:node.dataset.category} · ${node.dataset.year}</small></button>`).join(""):`<p>${ar?"لا توجد نتائج في الخريطة":"No map results"}</p>`;resultBox.querySelectorAll<HTMLButtonElement>("[data-result-node]").forEach((button)=>button.addEventListener("click",()=>{const node=nodeById.get(button.dataset.resultNode||"");if(node){openInspector(node);inspectorTrigger=query}resultBox.hidden=true}))};
   function applyFilters() {
     const term = query?.value.trim().toLowerCase() || "";
     const matches = nodes.filter(node => {
@@ -297,6 +350,19 @@ const connectedFor = (id:string) => relationships.filter((rel) => rel.from === i
     if (readingNote) readingNote.textContent = sectorView
       ? (arabic ? readingNote.dataset.ar! : readingNote.dataset.en!)
       : (arabic ? "اختر سجلاً لقراءة ملفه وتتبع مصادره." : "Select a record to read its dossier and trace its sources.");
+    if (phoneSectors && phoneRecords && phoneRecordTitle && phoneCount && phoneEmpty) {
+      const filtered = Boolean(activeCategory || activeScope || activeKind || term);
+      phoneSectors.hidden = filtered;
+      phoneRecords.hidden = !filtered;
+      const title = clusters.find(cluster => cluster.dataset.category === activeCategory)?.querySelector(".cluster-title")?.textContent;
+      phoneRecordTitle.textContent = term ? (arabic ? "نتائج البحث" : "Search results") : title || (arabic ? "سجلات الطاقة" : "Energy records");
+      phoneCount.textContent = String(matches.length);
+      phoneEmpty.hidden = matches.length > 0;
+      phoneRows.forEach(row => row.hidden = !visible(nodeById.get(row.dataset.phoneRecord!)!));
+      const next = [activeCategory, activeScope, activeKind, term].join(":");
+      if (next !== phoneContext && phoneBrowse) phoneBrowse.scrollTop = 0;
+      phoneContext = next;
+    }
     renderResults(term, matches);
     updateUrl();
   }
@@ -357,7 +423,9 @@ const connectedFor = (id:string) => relationships.filter((rel) => rel.from === i
   document.querySelectorAll<HTMLElement>("[data-graph-filter]").forEach(el => el.addEventListener("click", event => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
+    if (el.closest(".phone-sector-grid")) lastPhoneSector = el;
     focusCategory(el.dataset.graphFilter || "");
+    if (el.closest(".phone-sector-grid")) phoneRecordTitle?.focus({preventScroll:true});
     if (el.closest(".sector-map")) modes.find(button => button.dataset.mapMode === "records")?.focus({preventScroll:true});
   }));
   document.querySelectorAll<HTMLElement>("[data-graph-focus]").forEach((el)=>el.addEventListener("click",(event)=>{event.preventDefault();enterSector(el.dataset.graphFocus||"")}));
@@ -427,7 +495,22 @@ const connectedFor = (id:string) => relationships.filter((rel) => rel.from === i
       setView({x:0, y:0, w:440, h:height});
     } else setView(categoryViews[activeCategory] || homeView);
   }
-  narrowMap.addEventListener("change", () => fitRecordLayout());
+  narrowMap.addEventListener("change", () => {
+    fitRecordLayout();
+    if (fullMap) applyFilters();
+  });
+  document.querySelector("#phone-back")?.addEventListener("click", () => {
+    clearMap("records");
+    (lastPhoneSector || document.querySelector<HTMLElement>("#phone-sector-title"))?.focus({preventScroll:true});
+  });
+  phoneSwitches.forEach(button => button.addEventListener("click", () => {
+    if (!workspace || workspace.dataset.phoneView === button.dataset.phoneViewSwitch) return;
+    if (selectedId) closeInspector(false);
+    workspace.dataset.phoneView = button.dataset.phoneViewSwitch;
+    phoneSwitches.forEach(control => control.setAttribute("aria-pressed", String(control === button)));
+    if (button.dataset.phoneViewSwitch === "map") fitRecordLayout(true);
+    applyFilters();
+  }));
   function clearMap(nextMode: string) {
     if (fullMap) nextMode = "records";
     activeCategory = activeScope = activeKind = "";
@@ -454,7 +537,10 @@ const connectedFor = (id:string) => relationships.filter((rel) => rel.from === i
   });
   query?.addEventListener("input", () => { if(selectedId)closeInspector(false); applyFilters(); });
   query?.addEventListener("keydown", event => {
-    if (event.key === "ArrowDown") { event.preventDefault(); resultBox?.querySelector<HTMLButtonElement>("button")?.focus(); }
+    if (event.key === "ArrowDown" && browsingOnPhone() && !phoneRecords?.hidden) {
+      const firstLink = phoneRecords?.querySelector<HTMLAnchorElement>("li:not([hidden]) a");
+      if (firstLink) { event.preventDefault(); firstLink.focus(); }
+    } else if (event.key === "ArrowDown") { event.preventDefault(); resultBox?.querySelector<HTMLButtonElement>("button")?.focus(); }
     if (event.key === "Escape") { event.stopPropagation(); query.value=""; applyFilters(); }
   });
   document.addEventListener("click", event => { if (!(event.target as Element).closest(".map-search") && resultBox) resultBox.hidden=true; });
@@ -472,11 +558,18 @@ const connectedFor = (id:string) => relationships.filter((rel) => rel.from === i
     const node=nodeById.get(link.dataset.previewRecord || "");
     if(!node) return;
     event.preventDefault();
+    if (browsingOnPhone()) {
+      // Keep the search and scroll position when previewing from the list.
+      const trigger = link.closest(".phone-record-list") ? link : inspectorTrigger;
+      openInspector(node);
+      inspectorTrigger = trigger;
+      return;
+    }
     enterSector(node.dataset.category || "");
     openInspector(node);
     if (link.closest(".map-directory")) { inspectorTrigger=link; stage?.scrollIntoView({block:"nearest",behavior:reduced?"instant":"smooth"}); }
   });
-  document.querySelector<HTMLButtonElement>(".inspector-close")?.addEventListener("click",()=>closeInspector());addEventListener("keydown",(event)=>{if(event.key==="Escape"){if(inspector?.dataset.open==="true")closeInspector();else if(!(event.target as Element).closest("input,textarea,select,[contenteditable]"))clearMap("sectors")}});addEventListener("noa:locale",()=>{const selected=nodeById.get(selectedId);if(selected)openInspector(selected);applyFilters()});
+  document.querySelector<HTMLButtonElement>(".inspector-close")?.addEventListener("click",()=>closeInspector());addEventListener("keydown",(event)=>{if(event.key==="Escape"){if(inspector?.dataset.open==="true")closeInspector();else if(!(event.target as Element).closest("input,textarea,select,[contenteditable]"))clearMap("sectors")}});addEventListener("noa:locale",()=>{const selected=nodeById.get(selectedId);if(selected){const trigger=inspectorTrigger;openInspector(selected);inspectorTrigger=trigger}applyFilters()});
   svg?.addEventListener("keydown", event => {
     if (event.target !== svg) return;
     if (event.key === "+" || event.key === "=") zoom(.75);
