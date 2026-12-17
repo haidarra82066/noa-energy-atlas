@@ -377,3 +377,46 @@
   .phone-atlas-index-footer .phone-atlas-total { margin:.4rem 0; }
   .phone-atlas-index-footer a { display:inline-flex; align-items:center; min-height:44px; gap:.3rem; color:var(--ed-action); font-size:.8rem; font-weight:650; }
 }
+
+.phone-cluster-cloud, .phone-map-hint { display:none; }
+@media (max-width:42rem) {
+  .is-immersive [data-phone-view="map"] #graph-stage[data-portrait] .phone-map-hint {
+    display:block; position:absolute; inset-block-start:.8rem; inset-inline-start:.85rem;
+    color:var(--ed-muted); font-size:.75rem; max-width:49%; line-height:1.2;
+  }
+  .is-immersive [data-phone-view="map"] [data-portrait] .phone-cluster-cloud {
+    display:block; fill:color-mix(in srgb,var(--cluster) 11%,var(--paper));
+    stroke:color-mix(in srgb,var(--cluster) 36%,var(--paper)); stroke-width:1.35px;
+    vector-effect:non-scaling-stroke; pointer-events:all; cursor:pointer;
+  }
+  .is-immersive [data-phone-view="map"] [data-portrait] .cluster-title {
+    font-size:26px; font-weight:710; pointer-events:auto; cursor:pointer;
+  }
+  .is-immersive [data-phone-view="map"] [data-portrait] .node-title {
+    font-size:21px; stroke:color-mix(in srgb,var(--node) 11%,var(--paper)); stroke-width:4px;
+  }
+  .is-immersive [data-phone-view="map"] [data-portrait] .node-dot { r:7.5px; }
+  .is-immersive [data-phone-view="map"] .edge-group:not(.is-active) { opacity:.63; }
+  .is-immersive [data-phone-view="map"] .edge-group.is-dimmed { opacity:.21; }
+  .is-immersive [data-phone-view="map"] .graph-edge {
+    opacity:.53; stroke-width:.9px; marker-end:none;
+  }
+  .is-immersive [data-phone-view="map"] .is-active .graph-edge {
+    opacity:.9; stroke-width:1.15px; marker-end:url(#phone-relationship-arrow);
+  }
+  .is-immersive [data-phone-view="map"] .graph-trace { display:none; }
+}
+@media (max-width:42rem) and (prefers-reduced-motion:no-preference) {
+  .is-immersive [data-phone-view="map"] .edge-group[data-phone-pulse]:not(.is-dimmed) .graph-trace,
+  .is-immersive [data-phone-view="map"] .edge-group.is-active .graph-trace {
+    display:block; stroke:var(--ed-action); stroke-width:2.3px;
+    stroke-dasharray:.01 100; stroke-linecap:round;
+    animation:phone-neural-signal var(--pulse-time,13s) linear var(--pulse-delay,0s) infinite;
+  }
+  @keyframes phone-neural-signal {
+    0% { opacity:0; stroke-dashoffset:0; }
+    7% { opacity:.85; }
+    72% { opacity:.78; }
+    80%, 100% { opacity:0; stroke-dashoffset:-99.8; }
+  }
+}

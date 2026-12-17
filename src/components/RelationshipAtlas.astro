@@ -61,7 +61,7 @@ const connectedFor = (id:string) => relationships.filter((rel) => rel.from === i
   return { id:otherId, title:other?.shortTitle || otherId, titleAr:instrumentAr[otherId]?.shortTitle || other?.shortTitle || otherId, slug:other?.slug || "", label:rel.label, labelAr:relationshipAr[rel.id] || rel.label };
 });
 ---
-<section class:list={["knowledge-workspace", immersive && "knowledge-workspace--immersive"]} aria-labelledby="knowledge-title" data-phone-view={immersive ? "browse" : undefined}>
+<section class:list={["knowledge-workspace", immersive && "knowledge-workspace--immersive"]} aria-labelledby="knowledge-title" data-phone-view={immersive ? "map" : undefined}>
   <header class="map-heading">
     <div class:list={[immersive && "visually-hidden"]}>
       {immersive ? <h1 id="knowledge-title" data-en="Lebanon’s energy law map" data-ar="خريطة قوانين الطاقة في لبنان">Lebanon’s energy law map</h1> : <h2 id="knowledge-title" data-en="Explore the map" data-ar="استكشف الخريطة">Explore the map</h2>}
@@ -78,8 +78,8 @@ const connectedFor = (id:string) => relationships.filter((rel) => rel.from === i
     </div>
   </header>
   {immersive && <div class="phone-atlas-switch" role="group" aria-label="Atlas view" data-aria-en="Atlas view" data-aria-ar="عرض الأطلس">
-    <button type="button" data-phone-view-switch="browse" aria-controls="phone-atlas-browse" aria-pressed="true"><i class="ph ph-list" aria-hidden="true"></i><span data-en="Browse" data-ar="تصفّح">Browse</span></button>
-    <button type="button" data-phone-view-switch="map" aria-controls="graph-stage" aria-pressed="false"><i class="ph ph-graph" aria-hidden="true"></i><span data-en="Map" data-ar="الخريطة">Map</span></button>
+    <button type="button" data-phone-view-switch="map" aria-controls="graph-stage" aria-pressed="true"><i class="ph ph-graph" aria-hidden="true"></i><span data-en="Map" data-ar="الخريطة">Map</span></button>
+    <button type="button" data-phone-view-switch="browse" aria-controls="phone-atlas-browse" aria-pressed="false"><i class="ph ph-list" aria-hidden="true"></i><span data-en="Browse" data-ar="تصفّح">Browse</span></button>
   </div>}
   <div class="map-frame">
     {!immersive && <div class="map-strip">
@@ -130,6 +130,7 @@ const connectedFor = (id:string) => relationships.filter((rel) => rel.from === i
     </section>}
     <div class="graph-stage" id="graph-stage" data-mode={immersive ? "records" : "sectors"} data-full-map={immersive ? "true" : undefined}>
     {!immersive && <SectorMap />}
+    {immersive && <span class="phone-map-hint" data-en="Tap a sector to explore" data-ar="اضغط على قطاع لاستكشافه">Tap a sector to explore</span>}
     <span class="compact-sector-name" id="compact-sector-name"></span>
     <div class="graph-toolbar" role="toolbar" aria-label="Map controls" data-aria-en="Map controls" data-aria-ar="أدوات الخريطة">
       <button type="button" data-graph-action="zoom-in" data-aria-en="Zoom in" data-aria-ar="تكبير"><i class="ph ph-plus" aria-hidden="true"></i></button>
@@ -146,7 +147,7 @@ const connectedFor = (id:string) => relationships.filter((rel) => rel.from === i
       </defs>
       <g class="cluster-layer" aria-hidden="true">
         {categories.map((category) => { const field=fields[category]!; const recordCount=instruments.filter((item)=>item.category===category).length; return <g class="graph-cluster" data-category={category} style={`--cluster:var(--cat-${category.toLowerCase()})`}>
-          <path class="cluster-hull" d={field.d}></path>
+          <path class="cluster-hull" d={field.d}></path>{immersive && <path class="phone-cluster-cloud" />}
           <text class="cluster-title" x={field.tx} y={field.ty} text-anchor="middle" data-en={category} data-ar={categoryAr[category]}>{category}</text>
           <text class="cluster-count" x={field.tx} y={field.ty + 20} text-anchor="middle" data-en={`${recordCount} records`} data-ar={`${recordCount} سجلات`}>{recordCount} records</text>
         </g>})}
@@ -156,7 +157,7 @@ const connectedFor = (id:string) => relationships.filter((rel) => rel.from === i
           const a=nodeInfo.get(rel.from); const b=nodeInfo.get(rel.to); if(!a||!b)return null;
           const start=boundaryPoint(a,b),end=boundaryPoint(b,a); const mx=(start.x+end.x)/2; const my=(start.y+end.y)/2 - Math.min(65,Math.abs(end.x-start.x)*.08+20) * (index%2?1:-1);
           const d=`M ${start.x} ${start.y} Q ${mx} ${my} ${end.x} ${end.y}`;
-          return <g class="edge-group" data-from={rel.from} data-to={rel.to} data-tone={toneOf(rel.type)} data-bend={index%2?1:-1}>
+          return <g class="edge-group" data-from={rel.from} data-to={rel.to} data-tone={toneOf(rel.type)} data-bend={index%2?1:-1} data-phone-pulse={immersive && index%7===2 ? "" : undefined} style={immersive ? `--pulse-time:${11+(index%5)*1.3}s;--pulse-delay:-${(index*3.1)%13}s` : undefined}>
             <path class="graph-edge" d={d} marker-end="url(#relationship-arrow)"></path>
             <path class="graph-trace" d={d} pathLength="100"></path>
           </g>;
@@ -261,7 +262,47 @@ const connectedFor = (id:string) => relationships.filter((rel) => rel.from === i
     return {node, body, x: Number(node.dataset.cx), y: Number(node.dataset.cy),
       width: body.width.baseVal.value, height: body.height.baseVal.value};
   });
+  // Soft, slightly asymmetric contours follow the actual bounds of each phone cluster.
+  function phoneCloud(x:number, y:number, w:number, h:number) {
+    return `M ${x} ${y+44}
+      Q ${x+4} ${y+4} ${x+54} ${y+2}
+      Q ${x+w*.49} ${y-13} ${x+w-57} ${y+3}
+      Q ${x+w} ${y+7} ${x+w} ${y+48}
+      L ${x+w} ${y+h-43}
+      Q ${x+w-2} ${y+h-3} ${x+w-55} ${y+h-2}
+      Q ${x+w*.46} ${y+h+9} ${x+48} ${y+h-1}
+      Q ${x} ${y+h-4} ${x} ${y+h-43} Z`;
+  }
   let compactCategory = "";
+  let phoneLabelLanguage = "";
+  function formatPhoneLabels(portrait: boolean) {
+    const arabic = document.documentElement.lang === "ar";
+    for (const node of nodes) {
+      const label = node.querySelector<SVGTextElement>(".node-title");
+      if (!label) continue;
+      const title = (arabic ? node.dataset.shortAr : node.dataset.shortEn) || "";
+      label.textContent = title;
+      if (!portrait) continue;
+      const measured = label.getComputedTextLength();
+      if (measured ? measured <= 155 : title.length <= 14) continue;
+      const words = title.split(/\s+/);
+      const splits = words.slice(1).map((_, i) => [words.slice(0,i+1).join(" "),words.slice(i+1).join(" ")]);
+      const lines = splits.sort((a,b) => Math.max(...a.map(t => t.length)) - Math.max(...b.map(t => t.length)))[0] || [title];
+      const spans = lines.map((line, i) => {
+        const part = document.createElementNS("http://www.w3.org/2000/svg", "tspan");
+        part.setAttribute("x",label.getAttribute("x") || "0");
+        part.setAttribute("dy", i ? "21" : "0");
+        part.textContent = line;
+        return part;
+      });
+      label.replaceChildren(...spans);
+      for (const part of spans) if (part.getComputedTextLength() > 155) {
+        part.setAttribute("textLength", "155");
+        part.setAttribute("lengthAdjust", "spacingAndGlyphs");
+      }
+    }
+    phoneLabelLanguage = portrait ? document.documentElement.lang : "";
+  }
   let directoryContext = "";
   let hoveredSector = "Electricity";
   const contextBar = document.querySelector<HTMLElement>(".map-context");
@@ -377,6 +418,13 @@ const connectedFor = (id:string) => relationships.filter((rel) => rel.from === i
     if (!narrowMap.matches) animateView(categoryViews[category]!);
   }
   const focusCategory = (category: string) => enterSector(category);
+  svg?.querySelectorAll<SVGElement>(".phone-cluster-cloud, .cluster-title").forEach(target => {
+    target.addEventListener("click", () => {
+      if (!fullMap || !narrowMap.matches || !stage?.hasAttribute("data-portrait") || moved || pinching) return;
+      const category = target.closest<SVGGElement>(".graph-cluster")?.dataset.category;
+      if (category) enterSector(category);
+    });
+  });
   document.querySelector("#map-back")?.addEventListener("click", () => clearMap("sectors"));
   sectorJump?.addEventListener("change", () => sectorJump.value ? enterSector(sectorJump.value) : clearMap("records"));
   document.querySelector("#map-share")?.addEventListener("click", async () => {
@@ -439,30 +487,37 @@ const connectedFor = (id:string) => relationships.filter((rel) => rel.from === i
     const category = narrowMap.matches ? activeCategory : "";
     const portrait = fullMap && narrowMap.matches && !category;
     const signature = category ? category + nodes.filter(visible).map(node => node.dataset.node).join(",") : portrait ? "portrait" : "";
-    if (compactCategory === signature && !force) return;
+    if (compactCategory === signature && !force) {
+      if (portrait && phoneLabelLanguage !== document.documentElement.lang) formatPhoneLabels(true);
+      return;
+    }
     compactCategory = signature;
     const positions = new Map<string, {x:number; y:number}>();
     let portraitHeight = 0;
     for (const [lane, names] of [["Electricity", "Petroleum", "Institutions"], ["Renewables", "Climate", "Finance"]].entries()) {
-      let top = 120;
+      let top = 65;
       for (const name of names) {
         const group = clusters.find(cluster => cluster.dataset.category === name);
         const title = group?.querySelector<SVGTextElement>(".cluster-title");
-        if (group && title) {
-          const dx = lane * 408 + 202 - Number(title.getAttribute("x"));
-          const dy = top - Number(title.getAttribute("y"));
-          if (portrait) group.setAttribute("transform", `translate(${dx} ${dy})`);
-          else group.removeAttribute("transform");
-        }
         const members = originalNodes.filter(({node}) => node.dataset.category === name);
+        const rows = Math.ceil(members.length / 2);
+        if (group && title) {
+          const dx = lane * 408 + 204 - Number(title.getAttribute("x"));
+          const dy = top - Number(title.getAttribute("y"));
+          if (portrait) {
+            group.setAttribute("transform", `translate(${dx} ${dy})`);
+            group.querySelector(".phone-cluster-cloud")?.setAttribute("d",
+              phoneCloud(lane * 408 + 12 - dx, top - 40 - dy, 384, rows * 84 + 81));
+          } else group.removeAttribute("transform");
+        }
         members.forEach(({node}, index) => positions.set(node.dataset.node!, {
-          x:lane * 408 + 103 + index % 2 * 196, y:top + 77 + Math.floor(index / 2) * 96
+          x:lane * 408 + 107 + index % 2 * 194, y:top + 60 + Math.floor(index / 2) * 84
         }));
-        top += 100 + Math.ceil(members.length / 2) * 96;
+        top += 103 + rows * 84;
       }
       portraitHeight = Math.max(portraitHeight, top);
     }
-    Object.assign(homeView, portrait ? {x:0,y:-35,w:816,h:portraitHeight + 40} : {x:0,y:0,w:1800,h:1100});
+    Object.assign(homeView, portrait ? {x:0,y:8,w:816,h:portraitHeight - 52} : {x:0,y:0,w:1800,h:1100});
     stage?.toggleAttribute("data-portrait", portrait);
     let slot = 0;
     for (const original of originalNodes) {
@@ -481,11 +536,12 @@ const connectedFor = (id:string) => relationships.filter((rel) => rel.from === i
       body.setAttribute("height", String(height));
       const label = node.querySelector(".node-title");
       label?.setAttribute("x", String(x));
-      label?.setAttribute("y", String(y + (fullMap ? 32 : compact ? 6 : 3.7)));
+      label?.setAttribute("y", String(y + (portrait ? 26 : fullMap ? 32 : compact ? 6 : 3.7)));
       const dot = node.querySelector(".node-dot");
       dot?.setAttribute("cx", String(fullMap ? x : x - width / 2 + (compact ? 8 : 16)));
       dot?.setAttribute("cy", String(y));
     }
+    if (portrait || phoneLabelLanguage) formatPhoneLabels(portrait);
     resetNodeLayout();
     stopCamera();
     stage?.toggleAttribute("data-compact-records", Boolean(category));
@@ -569,7 +625,7 @@ const connectedFor = (id:string) => relationships.filter((rel) => rel.from === i
     openInspector(node);
     if (link.closest(".map-directory")) { inspectorTrigger=link; stage?.scrollIntoView({block:"nearest",behavior:reduced?"instant":"smooth"}); }
   });
-  document.querySelector<HTMLButtonElement>(".inspector-close")?.addEventListener("click",()=>closeInspector());addEventListener("keydown",(event)=>{if(event.key==="Escape"){if(inspector?.dataset.open==="true")closeInspector();else if(!(event.target as Element).closest("input,textarea,select,[contenteditable]"))clearMap("sectors")}});addEventListener("noa:locale",()=>{const selected=nodeById.get(selectedId);if(selected){const trigger=inspectorTrigger;openInspector(selected);inspectorTrigger=trigger}applyFilters()});
+  document.querySelector<HTMLButtonElement>(".inspector-close")?.addEventListener("click",()=>closeInspector());addEventListener("keydown",(event)=>{if(event.key==="Escape"){if(inspector?.dataset.open==="true")closeInspector();else if(!(event.target as Element).closest("input,textarea,select,[contenteditable]"))clearMap("sectors")}});addEventListener("noa:locale",()=>{const selected=nodeById.get(selectedId);if(selected){const trigger=inspectorTrigger;openInspector(selected);inspectorTrigger=trigger}phoneLabelLanguage="";applyFilters()});
   svg?.addEventListener("keydown", event => {
     if (event.target !== svg) return;
     if (event.key === "+" || event.key === "=") zoom(.75);
@@ -583,7 +639,7 @@ const connectedFor = (id:string) => relationships.filter((rel) => rel.from === i
     event.preventDefault();
   });
   svg?.addEventListener("wheel",(event)=>{event.preventDefault();zoom(event.deltaY < 0 ? .88 : 1.12,event.clientX,event.clientY)},{passive:false});
-  svg?.addEventListener("pointerdown",(event)=>{stopCamera();const onNode=Boolean((event.target as Element).closest(".graph-node"));if(onNode&&event.pointerType!=="touch"){moved=false;return}pointers.set(event.pointerId,{x:event.clientX,y:event.clientY});if(!onNode)svg.setPointerCapture(event.pointerId);if(pointers.size===2){if(nodeDrag){if(nodeDrag.node.hasPointerCapture(nodeDrag.pointerId))nodeDrag.node.releasePointerCapture(nodeDrag.pointerId);nodeDrag.node.classList.remove("is-node-dragging");nodeDrag=null}suppressNodeClick=true;const values=[...pointers.values()],a=values[0]!,b=values[1]!;pinching=true;dragging=false;moved=true;pinchStart={distance:Math.hypot(b.x-a.x,b.y-a.y),midX:(a.x+b.x)/2,midY:(a.y+b.y)/2,view:{...view}};svg.classList.add("is-dragging");return}if(onNode)return;dragging=true;moved=false;dragStart={x:event.clientX,y:event.clientY,viewX:view.x,viewY:view.y};svg.classList.add("is-dragging")});
+  svg?.addEventListener("pointerdown",(event)=>{stopCamera();const onNode=Boolean((event.target as Element).closest(".graph-node"));if(onNode&&event.pointerType!=="touch"){moved=false;return}pointers.set(event.pointerId,{x:event.clientX,y:event.clientY});if(!onNode&&!(fullMap&&narrowMap.matches&&(event.target as Element).matches(".phone-cluster-cloud,.cluster-title")))svg.setPointerCapture(event.pointerId);if(pointers.size===2){if(nodeDrag){if(nodeDrag.node.hasPointerCapture(nodeDrag.pointerId))nodeDrag.node.releasePointerCapture(nodeDrag.pointerId);nodeDrag.node.classList.remove("is-node-dragging");nodeDrag=null}suppressNodeClick=true;const values=[...pointers.values()],a=values[0]!,b=values[1]!;pinching=true;dragging=false;moved=true;pinchStart={distance:Math.hypot(b.x-a.x,b.y-a.y),midX:(a.x+b.x)/2,midY:(a.y+b.y)/2,view:{...view}};svg.classList.add("is-dragging");return}if(onNode)return;dragging=true;moved=false;dragStart={x:event.clientX,y:event.clientY,viewX:view.x,viewY:view.y};svg.classList.add("is-dragging")});
   svg?.addEventListener("pointermove",(event)=>{if(!svg||!pointers.has(event.pointerId))return;pointers.set(event.pointerId,{x:event.clientX,y:event.clientY});const box=svg.getBoundingClientRect();if(pinching&&pinchStart&&pointers.size>=2){event.preventDefault();const values=[...pointers.values()],a=values[0]!,b=values[1]!;const distance=Math.max(12,Math.hypot(b.x-a.x,b.y-a.y)),factor=pinchStart.distance/distance;const w=Math.min(3600,Math.max(280,pinchStart.view.w*factor)),h=w*pinchStart.view.h/pinchStart.view.w;const midX=(a.x+b.x)/2,midY=(a.y+b.y)/2;const anchorX=pinchStart.view.x+(pinchStart.midX-box.left)/box.width*pinchStart.view.w;const anchorY=pinchStart.view.y+(pinchStart.midY-box.top)/box.height*pinchStart.view.h;setView({x:anchorX-(midX-box.left)/box.width*w,y:anchorY-(midY-box.top)/box.height*h,w,h});return}if(!dragging)return;if(Math.abs(event.clientX-dragStart.x)+Math.abs(event.clientY-dragStart.y)>5)moved=true;setView({...view,x:dragStart.viewX-(event.clientX-dragStart.x)/(svg.getScreenCTM()?.a || 1),y:dragStart.viewY-(event.clientY-dragStart.y)/(svg.getScreenCTM()?.d || 1)})});
   const stopDrag=(event:PointerEvent)=>{pointers.delete(event.pointerId);if(svg?.hasPointerCapture(event.pointerId))svg.releasePointerCapture(event.pointerId);if(pointers.size<2){pinching=false;pinchStart=null}if(pointers.size===0){dragging=false;svg?.classList.remove("is-dragging");setTimeout(()=>{moved=false},0)}};svg?.addEventListener("pointerup",stopDrag);svg?.addEventListener("pointercancel",stopDrag);svg?.addEventListener("pointerleave",(event)=>{if(event.pointerType==="mouse"&&pointers.has(event.pointerId))stopDrag(event)});
 
