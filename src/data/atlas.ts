@@ -206,7 +206,7 @@ for (const update of automatedPublications.instrumentUpdates as Instrument[]) {
 }
 instruments.push(...automatedPublications.instruments as Instrument[]);
 relationships.push(...automatedPublications.relationships as Relationship[]);
-news.push(...automatedPublications.news as NewsItem[]);
+news.push(...(automatedPublications.news as (NewsItem & {tariffOnly?:true})[]).filter(item=>!item.tariffOnly));
 news.sort((a,b)=>b.date.localeCompare(a.date));
 
 export const sourceById = new Map(sources.map((item) => [item.id, item]));

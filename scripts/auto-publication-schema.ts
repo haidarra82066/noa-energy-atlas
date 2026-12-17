@@ -1,3 +1,4 @@
+import { tariffScheduleSchema } from "../src/data/tariffs";
 import { z } from "zod";
 import { claimSchema, instrumentSchema, relationshipSchema, sourceSchema } from "../src/data/schema";
 
@@ -74,7 +75,7 @@ export const automatedPublicationSchema=z.object({
   instruments:z.array(instrumentSchema),
   instrumentUpdates:z.array(instrumentSchema),
   relationships:z.array(relationshipSchema),
-  news:z.array(z.object({id:z.string().regex(/^news-/),slug:z.string(),date:z.string().date(),atlasPublishedAt:z.string().datetime().optional(),title:z.string(),summary:z.string(),significance:z.string(),sourceIds:z.array(z.string()),instrumentIds:z.array(z.string()),tags:z.array(z.string())})),
+  news:z.array(z.object({id:z.string().regex(/^news-/),slug:z.string(),date:z.string().date(),atlasPublishedAt:z.string().datetime().optional(),tariffSchedule:tariffScheduleSchema.optional(),tariffOnly:z.literal(true).optional(),title:z.string(),summary:z.string(),significance:z.string(),sourceIds:z.array(z.string()),instrumentIds:z.array(z.string()),tags:z.array(z.string())})),
   legalDetails:z.record(z.string(),legalDetailSchema),
   instrumentAr:z.record(z.string(),localizedInstrumentSchema),
   claimAr:z.record(z.string(),z.object({text:z.string().min(12),caveat:z.string().optional()})),
