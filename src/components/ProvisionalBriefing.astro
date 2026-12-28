@@ -1,0 +1,97 @@
+---
+import { createHash } from "node:crypto";
+import rawLedger from "../data/provisional-publications.json?raw";
+import { provisionalLedgerSchema } from "../data/provisional";
+import { instrumentById, news } from "../data/atlas";
+import ProvisionalSources from "./ProvisionalSources.astro";
+
+const { records } = provisionalLedgerSchema.parse(JSON.parse(rawLedger));
+const digest = createHash("sha256").update(rawLedger).digest("hex");
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const sorted = [...records].sort((a, b) =>
+  Number(b.state === "open") - Number(a.state === "open") || b.lastChecked.localeCompare(a.lastChecked));
+const stages = {
+  reported: ["Reported", "متداول في التقارير"], announced: ["Announced", "مُعلَن"],
+  proposed: ["Proposed", "مقترَح"], deferred: ["Deferred", "مؤجَّل"],
+  adopted: ["Adopted", "مُقَرّ"], published: ["Published", "منشور"],
+  effective: ["Effective", "نافذ"], implemented: ["Implemented", "منفّذ"]
+};
+const states = {
+  open: ["Provisional · awaiting verification", "أولي · بانتظار التحقق"],
+  confirmed: ["Archive · matched to verified record", "أرشيف · طابق سجلاً موثّقاً"],
+  retracted: ["Archive · retracted", "أرشيف · مسحوب"],
+  superseded: ["Archive · superseded", "أرشيف · حلّ محلّه تحديث"]
+};
+const actions = {
+  corrected: ["Correction", "تصحيح"], confirmed: ["Matched to verified record", "طابق سجلاً موثّقاً"],
+  retracted: ["Retraction", "سحب"], superseded: ["Supersession", "استبدال"]
+};
+const referenceUrl = (id: string) => {
+  const instrument = instrumentById.get(id);
+  const update = news.find((item) => item.id === id);
+  if (instrument) return `${base}/instruments/${instrument.slug}/`;
+  if (id.startsWith("tariff-")) return `${base}/prices/`;
+  if (update) return `${base}/updates/#${update.slug}`;
+};
+---
+<section class="provisional" id="provisional" aria-labelledby={sorted.length ? "provisional-heading" : undefined} data-provisional-ledger={digest}>
+  {sorted.length > 0 && <>
+    <header>
+      <h2 id="provisional-heading" data-en="Provisional reports" data-ar="تقارير أولية">Provisional reports</h2>
+      <p data-en="Reported developments awaiting official verification. Verified legal status and official tariff calculations are maintained separately." data-ar="تطورات واردة في التقارير بانتظار التحقق الرسمي. تُعرض الحالة القانونية الموثّقة وحسابات التعرفة الرسمية بصورة منفصلة.">Reported developments awaiting official verification. Verified legal status and official tariff calculations are maintained separately.</p>
+    </header>
+    {sorted.map(({ finding, state, lastChecked, history, verifiedId, successorId }) => <article id={`provisional-${finding.id}`} data-provisional-state={state}>
+      <div class="provisional-labels">
+        <strong class="provisional-status" data-en={states[state][0]} data-ar={states[state][1]}>{states[state][0]}</strong>
+        <span><span data-en="Reported stage" data-ar="المرحلة الواردة في التقرير">Reported stage</span> · <b data-en={stages[finding.stage][0]} data-ar={stages[finding.stage][1]}>{stages[finding.stage][0]}</b></span>
+      </div>
+      <h3 data-en={finding.title.en} data-ar={finding.title.ar}>{finding.title.en}</h3>
+      {state === "open" && <>
+        {finding.topic === "tariff" && <p><strong data-en="Tariff watch · excluded from the calculator" data-ar="متابعة التعرفة · خارج حاسبة الفاتورة">Tariff watch · excluded from the calculator</strong></p>}
+        <p data-en={finding.summary.en} data-ar={finding.summary.ar}>{finding.summary.en}</p>
+        <p><b data-en="Uncertainty" data-ar="مواضع عدم اليقين">Uncertainty</b> · <span data-en={finding.uncertainty.en} data-ar={finding.uncertainty.ar}>{finding.uncertainty.en}</span></p>
+      </>}
+      <p class="provisional-dates"><span data-en="Event date" data-ar="تاريخ الحدث">Event date</span> <time datetime={finding.eventDate} dir="ltr">{finding.eventDate}</time>
+        <span> · </span><span data-en="Last check recorded" data-ar="آخر تحقق مسجّل">Last check recorded</span> <time datetime={lastChecked} dir="ltr">{lastChecked.slice(0, 16).replace("T", " ")} UTC</time></p>
+      {verifiedId && <p><a href={referenceUrl(verifiedId)} data-en="Open the verified Atlas reference" data-ar="عرض المرجع الموثّق في الأطلس">Open the verified Atlas reference</a></p>}
+      {successorId && <p><a href={`#provisional-${successorId}`} data-en="Open the successor report" data-ar="عرض التقرير البديل">Open the successor report</a></p>}
+      {state === "open" && <details>
+        <summary data-en="Sources and locators" data-ar="المصادر ومواضع الاستشهاد">Sources and locators</summary>
+        <ProvisionalSources sources={finding.sources} />
+      </details>}
+      {history.length > 0 && <details open={state !== "open"}>
+        <summary data-en="Correction and reconciliation history" data-ar="سجل التصحيح والمطابقة">Correction and reconciliation history</summary>
+        <ol>
+          {[...history].reverse().map((change) => <li>
+            <strong data-en={actions[change.action][0]} data-ar={actions[change.action][1]}>{actions[change.action][0]}</strong> · <time datetime={change.at} dir="ltr">{change.at.slice(0, 10)}</time>
+            <p data-en={change.reason.en} data-ar={change.reason.ar}>{change.reason.en}</p>
+            <ProvisionalSources sources={change.sources} />
+            <details><summary data-en="Earlier wording and evidence" data-ar="الصياغة والأدلة السابقة">Earlier wording and evidence</summary>
+              <p data-en={change.prior.title.en} data-ar={change.prior.title.ar}>{change.prior.title.en}</p>
+              <p data-en={change.prior.summary.en} data-ar={change.prior.summary.ar}>{change.prior.summary.en}</p>
+              <ProvisionalSources sources={change.prior.sources} />
+            </details>
+          </li>)}
+        </ol>
+      </details>}
+    </article>)}
+  </>}
+</section>
+<style>
+  .provisional:not(:has(article)) { display:none; }
+  .provisional:has(article) { margin-block: 1.5rem 2.5rem; display:grid; gap:.8rem; }
+  header p, article p { margin-block:.45rem; max-width:75ch; }
+  article { padding:clamp(.85rem, 2vw, 1.4rem); border:1px solid var(--ed-line, var(--line)); border-inline-start:4px solid #9b6218; border-radius:6px; overflow-wrap:anywhere; }
+  article[data-provisional-state="open"] { background:#fff8e8; color:#362509; }
+  article[data-provisional-state="open"] a { color:#66410b; }
+  article[data-provisional-state]:not([data-provisional-state="open"]) { border-inline-start-color:var(--ed-muted, var(--muted)); }
+  h3 { margin-block:.7rem .35rem; }
+  .provisional-labels { display:flex; flex-wrap:wrap; gap:.45rem .85rem; align-items:center; font-size:.875rem; }
+  .provisional-status { border:1px solid currentColor; border-radius:4px; padding:.2rem .45rem; }
+  .provisional-dates { font-size:.875rem; }
+  a { text-decoration:underline; }
+  summary { cursor:pointer; padding-block:.45rem; min-height:2.3rem; font-weight:650; }
+  :is(a, summary):focus-visible { outline:2px solid currentColor; outline-offset:3px; }
+  ol { padding-inline-start:1.4rem; }
+  ol > li + li { margin-block-start:.85rem; }
+</style>

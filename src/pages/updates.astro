@@ -1,4 +1,5 @@
 ---
+import ProvisionalBriefing from "../components/ProvisionalBriefing.astro";
 import NewBadge from "../components/NewBadge.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { news, resolveSources, instrumentById } from "../data/atlas";
@@ -23,6 +24,7 @@ const formatDate=(date:string,locale:string,month:"long"|"short"="short")=>new I
       <p data-en="Reporting on Lebanon’s energy sector, with the records behind each story." data-ar="تطورات قطاع الطاقة في لبنان، مع السجلات والمصادر وراء كل خبر.">Reporting on Lebanon’s energy sector, with the records behind each story.</p></div>
       <a class="source-stamp" href={basePath+"/feed.xml"}><i class="ph ph-newspaper"></i><span><b data-en="Briefing feed" data-ar="تغذية الإحاطة">Briefing feed</b><small>RSS</small></span><i class="ph ph-arrow-square-out"></i></a></div>
     </header>
+    <ProvisionalBriefing />
     <div class="briefing-filters" aria-label="Filter updates" data-aria-en="Filter updates" data-aria-ar="تصفية التحديثات">
       {filters.map((filter,index)=><button class:list={[index===0&&"is-active"]} type="button" data-news-filter={filter.key} aria-pressed={index===0?"true":"false"}><span data-en={filter.en} data-ar={filter.ar}>{filter.en}</span></button>)}
     </div>

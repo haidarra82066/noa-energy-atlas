@@ -2,9 +2,9 @@ name: Deploy validated Atlas intelligence from main
 
 on:
   workflow_run:
-    workflows: ["Publish verified legal framework changes", "Publish verified energy briefing"]
+    workflows: ["Publish verified legal framework changes", "Publish verified energy briefing", "Validate provisional Atlas intelligence"]
     types: [completed]
-    branches: ["automation/news-release/**", "automation/legal-release/**"]
+    branches: ["automation/news-release/**", "automation/legal-release/**", "automation/provisional-release/**"]
 
 permissions:
   contents: write
@@ -53,11 +53,19 @@ jobs:
           case "$RELEASE_WORKFLOW:$RELEASE_BRANCH" in
             "Publish verified legal framework changes:automation/legal-release/"?*) mode=law ;;
             "Publish verified energy briefing:automation/news-release/"?*) mode=news ;;
+            "Validate provisional Atlas intelligence:automation/provisional-release/"?*) mode=provisional ;;
             *) echo "Unexpected release workflow or branch"; exit 1 ;;
           esac
           [[ "$RELEASE_SHA" =~ ^[0-9a-f]{40}$ ]]
           git fetch origin "$RELEASE_SHA"
           base="$(git rev-parse HEAD)"
+          if [[ "$mode" == provisional ]]; then
+            npx tsx scripts/check-provisional-release.ts verify "$base" "$RELEASE_SHA" "$RELEASE_BRANCH"
+            git checkout --detach "$RELEASE_SHA"
+            echo "mode=$mode" >> "$GITHUB_OUTPUT"
+            echo "base=$base" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           npx tsx scripts/check-intelligence-candidate.ts "$mode" "$base" "$RELEASE_SHA"
           git checkout --detach "$RELEASE_SHA"
           test -f "updates/research/$mode-evidence.json"
@@ -84,7 +92,9 @@ jobs:
           previous="$(node -p "require('$RUNNER_TEMP/previous-marker.json').publicationId")"
           current="$(node -p "require('./public/deployment-marker.json').publicationId")"
           [[ "$previous" =~ ^[a-zA-Z0-9_-]+$ ]]
-          if git diff --quiet "$BASE_SHA" HEAD -- src/data/automated-publications.json; then
+          public_ledger=src/data/automated-publications.json
+          if [[ "$MODE" == provisional ]]; then public_ledger=src/data/provisional-publications.json; fi
+          if git diff --quiet "$BASE_SHA" HEAD -- "$public_ledger"; then
             git diff --quiet "$BASE_SHA" HEAD -- public/deployment-marker.json
             changed=false
           else
@@ -107,6 +117,14 @@ jobs:
           npm ci
           npm run build
           mv dist "$GITHUB_WORKSPACE/rollback-dist"
+      - name: Check provisional release preserves the official Prices snapshot
+        if: steps.candidate.outputs.mode == 'provisional'
+        shell: bash
+        run: |
+          set -euo pipefail
+          candidate="$(grep -o 'data-tariff-version="[a-f0-9]*"' dist/prices/index.html)"
+          prior="$(grep -o 'data-tariff-version="[a-f0-9]*"' rollback-dist/prices/index.html)"
+          [[ "$candidate" == "$prior" ]]
       - name: Upload candidate artifact
         if: steps.release.outputs.public_changed == 'true'
         uses: actions/upload-pages-artifact@v4
@@ -151,6 +169,7 @@ jobs:
         if: steps.release.outputs.public_changed == 'true'
         env:
           PUBLICATION_ID: ${{ steps.release.outputs.publication_id }}
+          VERIFY_PROVISIONAL_LEDGER: ${{ steps.candidate.outputs.mode == 'provisional' && '1' || '' }}
         run: node scripts/smoke-production.mjs "https://haidarra82066.github.io/noa-energy-atlas" "$PUBLICATION_ID"
       - name: Promote state and fast-forward main after successful checks
         env:
@@ -159,6 +178,15 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          if [[ "$MODE" == provisional ]]; then
+            git merge-base --is-ancestor "$BASE_SHA" HEAD
+            if ! git push --force-with-lease="refs/heads/main:$BASE_SHA" origin HEAD:refs/heads/main; then
+              # A lost response can occur after GitHub applied the update.
+              git fetch origin main
+              [[ "$(git rev-parse origin/main)" == "$(git rev-parse HEAD)" ]]
+            fi
+            exit 0
+          fi
           npx tsx scripts/promote-update-state.ts --mode "$MODE"
           git config user.name "noa-atlas-publisher"
           git config user.email "noa-atlas-publisher@users.noreply.github.com"
@@ -177,6 +205,8 @@ jobs:
         if: failure() && steps.rollback.outcome == 'success'
         env:
           PUBLICATION_ID: ${{ steps.release.outputs.previous_publication_id }}
+          VERIFY_PROVISIONAL_LEDGER: ${{ steps.candidate.outputs.mode == 'provisional' && '1' || '' }}
+          SMOKE_ARTIFACT_DIR: ${{ steps.candidate.outputs.mode == 'provisional' && 'rollback-dist' || 'dist' }}
         run: node scripts/smoke-production.mjs "https://haidarra82066.github.io/noa-energy-atlas" "$PUBLICATION_ID"
       - name: Record publication outcome
         if: always()
@@ -211,3 +241,11 @@ jobs:
             updates/candidates/law.md
           if-no-files-found: ignore
           retention-days: 30
+      - name: Preserve provisional failure evidence
+        if: failure() && steps.candidate.outputs.mode == 'provisional'
+        uses: actions/upload-artifact@v4
+        with:
+          name: provisional-publication-failure
+          path: updates/provisional/release.json
+          if-no-files-found: ignore
+          retention-days: 14
