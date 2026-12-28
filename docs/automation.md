@@ -58,3 +58,7 @@ News and law have explicit file allowlists. The shared production ledger is prot
 Failures retain bounded evidence artifacts for 14 days (news) or 30 days (law). Check GitHub Actions, the mode-specific publication ledger, the failure artifact, the `github-pages` deployment environment, and the public marker. Escalate unsupported legal changes to a qualified Lebanese legal reviewer; never lower confidence thresholds. Correct the source or configuration, then prepare a new scoped cloud release from current main.
 
 Cloud research tasks follow version-controlled procedures in fresh checkouts. The health-check task is read-only and must not research, integrate or publish. Production deployment remains in GitHub Actions; no run relies on accumulated chat memory.
+
+## Provisional reporting
+
+The two existing Cloud tasks also share a separate provisional ledger. A corroborated report can reach Energy Briefing while authoritative law and tariff work remains blocked. The provisional branch, evidence contract, reconciliation rules, operational commands and schedule prompt amendments are documented in [Cloud provisional publisher](cloud-provisional-publisher.md).

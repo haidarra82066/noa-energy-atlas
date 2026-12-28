@@ -1,0 +1,31 @@
+name: Validate provisional Atlas intelligence
+
+on:
+  push:
+    branches:
+      - "automation/provisional-release/**"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      RELEASE_SHA: ${{ github.sha }}
+      RELEASE_BRANCH: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.19.0
+      - run: npm ci
+      - name: Validate provisional data against current main
+        run: |
+          git fetch origin "$RELEASE_SHA"
+          npx tsx scripts/check-provisional-release.ts verify "$(git rev-parse HEAD)" "$RELEASE_SHA" "$RELEASE_BRANCH"

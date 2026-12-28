@@ -1,0 +1,26 @@
+---
+import { publisherFor, type ProvisionalSource } from "../data/provisional";
+interface Props { sources: ProvisionalSource[] }
+const { sources } = Astro.props;
+const readings = {
+  "first-party": ["First-party record", "سجل من الجهة المعنية"],
+  "original-reporting": ["Original reporting", "تغطية صحفية أصلية"],
+  derived: ["Secondary reference", "مرجع ثانوي"]
+};
+---
+<ul class="provisional-sources">
+  {sources.map((source) => <li>
+    <a href={source.url} rel="external"><bdi>{publisherFor(source.url)?.name}</bdi></a>
+    <span aria-hidden="true"> · </span><span data-en={readings[source.basis][0]} data-ar={readings[source.basis][1]}>{readings[source.basis][0]}</span>
+    <div><time datetime={source.publishedAt} dir="ltr">{source.publishedAt}</time> · <bdi>{source.locator}</bdi>
+      {source.issue && <> · <span data-en="Issue" data-ar="العدد">Issue</span> <bdi>{source.issue}</bdi></>}
+      {source.page && <> · <span data-en="Page" data-ar="الصفحة">Page</span> <bdi>{source.page}</bdi></>}
+    </div>
+    <p data-en={source.support.en} data-ar={source.support.ar}>{source.support.en}</p>
+  </li>)}
+</ul>
+<style>
+  .provisional-sources { padding-inline-start: 1.3rem; overflow-wrap: anywhere; }
+  li + li { margin-block-start: .8rem; }
+  li p { margin-block: .2rem 0; }
+</style>
